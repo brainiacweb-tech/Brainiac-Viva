@@ -1,0 +1,176 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ───────────────────────── Brand tokens ─────────────────────────
+   Maroon  #6E1630  brand
+   Ivory   #FAF7F2  light surface
+   Charcoal#121214  dark surface
+   Ink     #1B1B1F  text
+   Saffron #F2A900  the one sharp accent (active panelist, scores)
+*/
+:root {
+  --radius: 0.875rem;
+
+  --background: #faf7f2;
+  --foreground: #1b1b1f;
+  --card: #ffffff;
+  --card-foreground: #1b1b1f;
+  --popover: #ffffff;
+  --popover-foreground: #1b1b1f;
+  --primary: #6e1630;
+  --primary-foreground: #fdf8f3;
+  --secondary: #f1ebe2;
+  --secondary-foreground: #3a2a2e;
+  --muted: #f1ebe2;
+  --muted-foreground: #5f5a57; /* 6.3:1 on ivory */
+  --accent: #f2a900;
+  --accent-foreground: #1b1b1f;
+  --border: #e5ddd1;
+  --input: #ddd3c5;
+  --ring: #6e1630;
+
+  --success: #1f7a4d;
+  --warning: #a35f00;
+  --danger: #b42318;
+
+  /* panelist signature rings */
+  --panel-mensah: #2563eb;
+  --panel-owusu: #6e1630;
+  --panel-asante: #0f766e;
+  --panel-external: #7c3aed;
+}
+
+.dark {
+  --background: #121214;
+  --foreground: #f3efe8;
+  --card: #1a1a1d;
+  --card-foreground: #f3efe8;
+  --popover: #1a1a1d;
+  --popover-foreground: #f3efe8;
+  --primary: #c24d6c; /* lifted maroon for contrast on charcoal */
+  --primary-foreground: #121214;
+  --secondary: #24232a;
+  --secondary-foreground: #ece6dd;
+  --muted: #222126;
+  --muted-foreground: #aaa39a;
+  --accent: #f2a900;
+  --accent-foreground: #121214;
+  --border: #2c2b31;
+  --input: #34333a;
+  --ring: #f2a900;
+
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --danger: #f87171;
+
+  --panel-mensah: #60a5fa;
+  --panel-owusu: #e0718f;
+  --panel-asante: #2dd4bf;
+  --panel-external: #a78bfa;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-maroon: #6e1630;
+  --color-saffron: #f2a900;
+  --color-ivory: #faf7f2;
+  --color-ink: #1b1b1f;
+  --color-charcoal: #121214;
+  --color-panel-mensah: var(--panel-mensah);
+  --color-panel-owusu: var(--panel-owusu);
+  --color-panel-asante: var(--panel-asante);
+  --color-panel-external: var(--panel-external);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-sora), var(--font-inter), ui-sans-serif, sans-serif;
+
+  /* 4-size type scale */
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.35rem;
+  --text-body: 1rem;
+  --text-body--line-height: 1.6rem;
+  --text-title: 1.375rem;
+  --text-title--line-height: 1.85rem;
+  --text-display: clamp(2.25rem, 6vw, 3.75rem);
+  --text-display--line-height: 1.05;
+
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 3px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 6px);
+
+  --animate-speak: speak 1s ease-in-out infinite;
+  --animate-confer: confer 1.4s ease-in-out infinite;
+}
+
+@keyframes speak {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+@keyframes confer {
+  0%, 100% { opacity: 0.3; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(-3px); }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+  h1, h2, h3, h4 {
+    @apply font-display tracking-tight;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--accent) 45%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Subtle paper grain for the "defense hall" feel */
+.hall-bg {
+  background-image:
+    radial-gradient(ellipse 80% 60% at 50% -10%, color-mix(in oklab, var(--primary) 16%, transparent), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 100% 0%, color-mix(in oklab, var(--accent) 10%, transparent), transparent 70%);
+}
+
+.safe-bottom {
+  padding-bottom: max(env(safe-area-inset-bottom), 0.5rem);
+}
