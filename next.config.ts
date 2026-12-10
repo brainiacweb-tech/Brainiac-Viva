@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Lets a phone on the same Wi-Fi or the PC hotspot load the dev server (dev only; ignored in production).
+  allowedDevOrigins: ["10.*.*.*", "192.168.*.*"],
   images: {
     remotePatterns: [{ protocol: "https", hostname: "lh3.googleusercontent.com" }],
   },
