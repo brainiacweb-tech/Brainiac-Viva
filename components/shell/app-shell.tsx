@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Activity, BarChart3, BookOpenCheck, Building2, FolderOpen, Gavel, HeartPulse, Home, LineChart, Megaphone, School, ScrollText, Settings, ShieldCheck, SlidersHorizontal, TrendingUp, Users, type LucideIcon } from "lucide-react";
+import { Activity, BarChart3, CircleHelp, BookOpenCheck, Building2, FolderOpen, Gavel, HeartPulse, Home, LineChart, Megaphone, School, ScrollText, Settings, ShieldCheck, SlidersHorizontal, TrendingUp, Users, type LucideIcon } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { ThemeToggle } from "@/components/brand/theme-toggle";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import type { NavIcon, NavItem } from "./nav-config";
 
 const ICONS: Record<NavIcon, LucideIcon> = {
+  guide: CircleHelp,
   home: Home,
   project: FolderOpen,
   coach: BookOpenCheck,

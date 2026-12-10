@@ -2,7 +2,7 @@ import type { UserRole } from "@/lib/types/db";
 
 export type NavIcon =
   | "home" | "project" | "coach" | "defend" | "progress" | "rooms" | "admin" | "settings" | "users" | "usage" | "institutions"
-  | "analytics" | "sessions" | "announcements" | "platform" | "audit" | "health";
+  | "analytics" | "sessions" | "announcements" | "platform" | "audit" | "health" | "guide";
 export interface NavItem {
   href: string;
   label: string;
@@ -32,6 +32,7 @@ export function navFor(role: UserRole | null): NavItem[] {
     return [
       { href: "/home", label: "Home", icon: "home" },
       { href: "/lecturer/rooms", label: "Rooms", icon: "rooms" },
+      { href: "/guide", label: "Guide", icon: "guide" },
       { href: "/settings", label: "Settings", icon: "settings" },
     ];
   }
@@ -41,6 +42,8 @@ export function navFor(role: UserRole | null): NavItem[] {
     { href: "/coach", label: "Coach", icon: "coach" },
     { href: "/defend", label: "Defend", icon: "defend" },
     { href: "/progress", label: "Progress", icon: "progress" },
+    // Sidebar only: the phone bottom bar shows the first five. Phones reach the guide from Home and Settings.
+    { href: "/guide", label: "Guide", icon: "guide" },
   ];
   return student;
 }

@@ -33,6 +33,7 @@ export function SiteFooter() {
           </div>
         </div>
         <nav aria-label="Legal" className="flex gap-5 sm:pt-0.5">
+          <Link href="/guide" className="inline-flex min-h-11 items-center hover:text-foreground">Guide</Link>
           <Link href="/privacy" className="inline-flex min-h-11 items-center hover:text-foreground">Privacy</Link>
           <Link href="/terms" className="inline-flex min-h-11 items-center hover:text-foreground">Terms</Link>
           <Link href="/demo" className="inline-flex min-h-11 items-center hover:text-foreground">Demo</Link>

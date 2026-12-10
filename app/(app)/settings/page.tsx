@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Crown, LogOut, Settings as SettingsIcon } from "lucide-react";
+import Link from "next/link";
+import { ChevronRight, CircleHelp, Crown, LogOut, Settings as SettingsIcon } from "lucide-react";
 import { AccountData } from "@/components/settings/account-data";
 import { PRO_FEATURES, PRO_PRICE_LABEL } from "@/lib/billing";
 import { HdVoicesCard } from "@/components/settings/hd-voices-card";
@@ -35,6 +36,15 @@ export default async function SettingsPage() {
             </ul>
           )}
         </section>
+
+        <Link href="/guide" className="flex items-center gap-3 rounded-xl border bg-card p-5 transition hover:border-accent">
+          <CircleHelp className="size-5 shrink-0 text-accent" aria-hidden />
+          <span className="flex-1">
+            <span className="block font-medium">How to use Brainiac Viva</span>
+            <span className="text-small text-muted-foreground">Step-by-step guide for students and lecturers</span>
+          </span>
+          <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
+        </Link>
 
         <AccountData />
 
