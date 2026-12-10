@@ -1,7 +1,9 @@
 # Brainiac Viva
 
 **Rehearse your defense before the panel does.**
-A BrainiacTech Hub product by Francis Kusi · [brainiactechhub.dev](https://brainiactechhub.dev)
+
+A BrainiacTech Hub product · [brainiactechhub.dev](https://brainiactechhub.dev)  
+Developed by **Francis Kusi**, BSc Business Information Technology student · [franciskusi.dev](https://franciskusi.dev)
 
 Brainiac Viva is a mobile-first, installable web app (PWA) where final-year university students prepare for and rehearse their project defense (viva) against a panel of three AI lecturers. Lecturers and supervisors use it to set up Defense Rooms, check student readiness and get AI help when grading real defenses. It is a practice tool and does not guarantee grades.
 
