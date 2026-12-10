@@ -7,7 +7,7 @@ Defaults chosen while building, so they can be revisited.
 - **Manual scaffold instead of `create-next-app`.** The folder name has a space and capitals, which is not a valid npm package name. `package.json` is named `brainiac-viva`.
 - **Next.js 15.5 + React 19 + TypeScript 6.** Pinned to Next 15 as specified. TypeScript 6 needs a `global.d.ts` declaring `*.css` side-effect imports.
 - **shadcn/ui components written in-repo** (same API and file layout as the CLI output, `components.json` included) so the CLI can add more later without network-dependent init.
-- **Tailwind v4 tokens in `app/globals.css`** with `@theme inline`. Dark mode is class-based (`next-themes`, default "system"). In dark mode the maroon is lifted to `#C24D6C` so it passes contrast on charcoal; saffron stays the single accent.
+- **Tailwind v4 tokens in `app/globals.css`** with `@theme inline`. Dark mode is class-based (`next-themes`). **Default is dark for everyone**, regardless of the device setting; users can switch to light or system in the header toggle or Settings, and that choice is remembered. In dark mode the maroon is lifted to `#C24D6C` so it passes contrast on charcoal; saffron stays the single accent.
 - **4-size type scale:** `text-small` (14), `text-body` (16), `text-title` (22), `text-display` (clamp 36–60).
 - **Fonts:** Sora (headings, 500–700) and Inter (body) via `next/font/google`, self-hosted at build.
 - **Profiles get `onboarded` and `settings` columns** (not in the original spec) so we can tell "signed in but not onboarded" apart from "role chosen", and store voice/theme preferences.

@@ -37,8 +37,8 @@ export function SettingsForm({ voice: initialVoice }: { voice: boolean }) {
         <div className="mt-3 grid grid-cols-3 gap-2">
           {(
             [
-              ["light", Sun, "Light"],
               ["dark", Moon, "Dark"],
+              ["light", Sun, "Light"],
               ["system", Monitor, "System"],
             ] as const
           ).map(([value, Icon, label]) => {

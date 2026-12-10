@@ -24,10 +24,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#FAF7F2" },
-    { media: "(prefers-color-scheme: dark)", color: "#121214" },
-  ],
+  themeColor: "#121214",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -35,7 +32,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${sora.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`dark ${inter.variable} ${sora.variable}`} style={{ colorScheme: "dark" }}>
       {/* Browser extensions (Grammarly, ColorZilla, password managers) inject attributes into <body>
           before React hydrates. This only ignores attribute differences on <body> itself, not its children. */}
       <body className="min-h-dvh" suppressHydrationWarning>
