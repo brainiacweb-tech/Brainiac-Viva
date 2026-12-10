@@ -1,0 +1,134 @@
+{
+  "discipline": "system_build",
+  "summary": [
+    "FloodWatch Kumasi is a Flutter and Firebase Android app sending neighbourhood-level flood alerts to residents of Aboabo and Atonsu.",
+    "Alerts trigger when forecast rainfall exceeds 40 mm in 24 hours, or three community reports arrive within 30 minutes.",
+    "Requirements came from semi-structured interviews with 12 residents and 2 assembly members, using a design science research approach.",
+    "Thirty residents used the app for four weeks; 80% found alerts timely and 90% would recommend it.",
+    "Two of three community-report alerts were false, and trust in community-triggered alerts was only 43%."
+  ],
+  "research_problem": "Residents of flood-prone Kumasi suburbs such as Aboabo and Atonsu receive late or no flood warnings. Existing warnings are region-wide radio and television broadcasts that are not specific to a neighbourhood, so residents have little time to move belongings or children to safety.",
+  "objectives": [
+    "General: design and build a mobile application that delivers early, neighbourhood-level flood alerts to residents of Kumasi.",
+    "Identify the information needs of residents in flood-prone communities.",
+    "Design and implement a mobile application that combines rainfall forecasts with community reports to generate flood alerts.",
+    "Evaluate the timeliness and usefulness of the alerts with residents."
+  ],
+  "methodology": "Design science research approach (problem identification, objectives, design and development, demonstration, evaluation). Requirements were gathered through semi-structured interviews with 12 residents and 2 assembly members, selected by convenience sampling at community meetings; interviews were recorded with consent and summarised into requirements. The system uses a client-cloud architecture: a Flutter Android client, Firebase Authentication (phone login), Cloud Firestore, Cloud Functions for alert logic, daily rainfall forecasts from an unnamed public weather API, Firebase Cloud Messaging push notifications and a bulk SMS gateway for feature phones. Testing consisted of unit tests on the alert logic and testing on three Android phones; no load testing was done. Evaluation: 30 residents (18 Aboabo, 12 Atonsu), recruited through assembly members, used the app for four weeks in May-June 2026, then completed a five-point Likert questionnaire on timeliness, clarity, trust and willingness to recommend, analysed with frequencies and percentages.",
+  "key_findings": [
+    "Implemented app with five screens: registration, neighbourhood selection, alerts feed, report flood (photo, location, description) and settings, plus an admin web page for verifying reports.",
+    "Hybrid alert rule: forecast rainfall above 40 mm in 24 hours, or three or more community reports for one neighbourhood within 30 minutes.",
+    "Push alerts via Firebase Cloud Messaging arrived within two minutes; SMS fallback reached all 7 feature-phone participants.",
+    "9 alerts sent in four weeks (6 forecast-based, 3 community-based); 2 community-based alerts were false, triggered by heavy rain without flooding.",
+    "80% rated alerts timely, 87% found messages clear, 90% would recommend the app.",
+    "Trust was 70% for forecast-based alerts but only 43% for community-report alerts."
+  ],
+  "weaknesses": [
+    {
+      "issue": "The 40 mm/24 h threshold was chosen only through discussion with assembly members and was never validated against historical rainfall or flood records, yet it drives most alerts.",
+      "chapter": "Chapter 3, Section 3.3 (from p. 14); Chapter 5, Section 5.3 (p. 31)",
+      "severity": "high",
+      "suggestion": "Be ready to explain exactly how the figure was agreed, why you did not test it against past flood events, and how you would calibrate it (e.g. GMet or NADMO records)."
+    },
+    {
+      "issue": "Timeliness is measured only by participants' perception. There is no ground-truth record of whether floods actually occurred after the 6 forecast-based alerts, or how much lead time residents got.",
+      "chapter": "Chapter 4, Section 4.3 (p. 27)",
+      "severity": "high",
+      "suggestion": "Prepare to say what happened after each alert, and distinguish delivery speed (2 minutes) from warning lead time before flooding. Acknowledge this as a limitation if you have no data."
+    },
+    {
+      "issue": "The community-report rule produced 2 false alerts out of 3. The admin verification page exists, but the alert logic does not appear to wait for verification before sending.",
+      "chapter": "Chapter 3, Section 3.3 (from p. 14); Chapter 4, Sections 4.1 (p. 24) and 4.3 (p. 27)",
+      "severity": "high",
+      "suggestion": "Clarify exactly how verification interacts with the 3-report rule. Explain why you did not gate alerts on verification in this version, and how you would redesign it."
+    },
+    {
+      "issue": "Spatial resolution of the forecast is unclear. The weather API is unnamed, and it is not explained how a daily forecast can be neighbourhood-specific, which is the core claim of the problem statement.",
+      "chapter": "Chapter 3, Section 3.3 (from p. 14)",
+      "severity": "high",
+      "suggestion": "Know which API you used, its grid resolution and update frequency. Be able to justify whether Aboabo and Atonsu actually receive different forecast values."
+    },
+    {
+      "issue": "Objective 1 / RQ1 (residents' information needs and channels) has no reported findings. The interview results and resulting requirements list are not presented in Chapter 4.",
+      "chapter": "Chapter 1, Sections 1.3-1.4 (p. 2); Chapter 4 (p. 24 onward)",
+      "severity": "medium",
+      "suggestion": "Be ready to state the main needs identified from the 14 interviews and show how each one mapped to a feature."
+    },
+    {
+      "issue": "Small convenience sample of 30, recruited through assembly members, with no justification. The study acknowledges possible response bias, but the conclusions are stated strongly.",
+      "chapter": "Chapter 3, Section 3.4 (from p. 14); Chapter 5, Sections 5.2-5.3 (p. 31)",
+      "severity": "medium",
+      "suggestion": "Explain why 30 participants and two suburbs were feasible, and temper the conclusion to what four weeks and 9 alerts can support."
+    },
+    {
+      "issue": "The Likert questionnaire has no reported pilot, validity check or reliability test, and the instrument itself is not shown.",
+      "chapter": "Chapter 3, Section 3.4 (from p. 14)",
+      "severity": "medium",
+      "suggestion": "Be prepared to describe the items, explain where they came from, and say whether a standard instrument (e.g. a usability scale) could have been used."
+    },
+    {
+      "issue": "Testing is limited: unit tests on alert logic only, three Android phones, no load testing, no usability testing and no iOS support.",
+      "chapter": "Chapter 4, Section 4.2 (p. 24 onward)",
+      "severity": "medium",
+      "suggestion": "Know what the unit tests covered and their results. Explain how the system would behave under many simultaneous reports during a real flood."
+    },
+    {
+      "issue": "Ethics are thin: verbal consent only, no ethics approval mentioned, and personal data (phone numbers, photos, locations) are stored with little stated protection.",
+      "chapter": "Chapter 3, Section 3.5 (from p. 14)",
+      "severity": "medium",
+      "suggestion": "Be ready to explain how consent was recorded, who can access Firestore data, and how Ghana's Data Protection Act applies."
+    },
+    {
+      "issue": "The literature review makes general claims without visible citations, and the reference list is omitted.",
+      "chapter": "Chapter 2 (p. 6); References",
+      "severity": "medium",
+      "suggestion": "Know the specific studies behind each claim, especially the SMS early-warning pilots and the crowdsourcing trust literature."
+    },
+    {
+      "issue": "Sustainability is not addressed: the cost of bulk SMS and Firebase, and who maintains the system after the project.",
+      "chapter": "Chapter 3, Section 3.3; Chapter 5, Section 5.4 (p. 31)",
+      "severity": "low",
+      "suggestion": "Have a rough idea of running costs and a realistic ownership model (KMA, NADMO, assembly)."
+    },
+    {
+      "issue": "Department inconsistency: the title page says Department of Information Systems, while the programme is BSc Information Technology.",
+      "chapter": "Title page",
+      "severity": "low",
+      "suggestion": "Confirm the correct department name before submission."
+    }
+  ],
+  "key_terms": [
+    "Design science research",
+    "Early warning system",
+    "Crowdsourcing",
+    "Flutter",
+    "Firebase Authentication",
+    "Cloud Firestore",
+    "Cloud Functions",
+    "Firebase Cloud Messaging",
+    "Bulk SMS gateway",
+    "Rainfall threshold",
+    "False alert",
+    "Likert scale",
+    "Convenience sampling",
+    "Descriptive statistics",
+    "NADMO",
+    "Ghana Meteorological Agency"
+  ],
+  "missing": [
+    "Reference list (omitted)",
+    "Name and resolution of the weather API and the SMS gateway used",
+    "Architecture, use-case, sequence or database diagrams",
+    "Functional and non-functional requirements derived from the interviews",
+    "Findings from the requirements interviews (answer to RQ1)",
+    "Questionnaire instrument and any reliability or validity check",
+    "Ground-truth data on actual flood occurrence versus alerts sent",
+    "Measured warning lead time before flooding",
+    "Usability testing (e.g. a standard usability scale) and test case results",
+    "Formal ethics approval and a data protection/security description",
+    "Screenshots of the implemented screens",
+    "Comparison with existing flood alert or early warning apps",
+    "Justification of sample size",
+    "Cost and sustainability analysis"
+  ]
+}

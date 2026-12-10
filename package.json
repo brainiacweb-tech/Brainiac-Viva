@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "promote": "node scripts/promote-user.mjs"
+    "promote": "node scripts/promote-user.mjs",
+    "seed:demo": "tsx --conditions=react-server --env-file=.env.local scripts/seed-demo.mts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.19.0",
