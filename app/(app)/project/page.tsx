@@ -5,6 +5,8 @@ import { AnalysisPanel } from "@/components/project/analysis-panel";
 import { DangerZone } from "@/components/project/danger-zone";
 import { DocumentList } from "@/components/project/document-list";
 import { GroupPanel, type GroupMember } from "@/components/project/group-panel";
+import { RoomsCard, type JoinedRoom } from "@/components/project/rooms-card";
+import { Comments } from "@/components/project/comments";
 import { ProjectForm } from "@/components/project/project-form";
 import { ProjectSwitcher } from "@/components/project/project-switcher";
 import { Uploader } from "@/components/project/uploader";
@@ -23,7 +25,8 @@ import { createClient } from "@/lib/supabase/server";
 export const metadata: Metadata = { title: "My Project" };
 export const maxDuration = 120; // document parsing runs in this route's server actions
 
-export default async function ProjectPage() {
+export default async function ProjectPage({ searchParams }: { searchParams: Promise<{ code?: string }> }) {
+  const { code } = await searchParams;
   const { userId, profile } = await requireProfile();
   const supabase = await createClient();
   const { current, projects } = await getCurrentProject(supabase, userId);
@@ -43,11 +46,15 @@ export default async function ProjectPage() {
   }
 
   const docs = await listDocuments(supabase, current.id);
-  const [{ data: stats }, { data: ownerRows }, progress] = await Promise.all([
+  const [{ data: stats }, { data: ownerRows }, progress, { data: roomRows }, { data: commentRows }] = await Promise.all([
     supabase.rpc("project_member_stats", { p_project: current.id }),
     supabase.from("area_owners").select("area, user_id").eq("project_id", current.id),
     loadProgress(supabase, userId, current.id),
+    supabase.from("room_members").select("room_id, share_scores, share_transcripts, rooms(name)").eq("user_id", userId).eq("project_id", current.id),
+    supabase.from("supervisor_comments").select("id, body, created_at, author_id, profiles:author_id(full_name)").eq("project_id", current.id).order("created_at", { ascending: false }).limit(20),
   ]);
+  const rooms: JoinedRoom[] = (roomRows ?? []).map((r) => ({ room_id: r.room_id as string, name: (r.rooms as unknown as { name: string } | null)?.name ?? "Room", share_scores: r.share_scores as boolean, share_transcripts: r.share_transcripts as boolean }));
+  const comments = (commentRows ?? []).map((c) => ({ id: c.id as string, body: c.body as string, created_at: c.created_at as string, author: (c.profiles as unknown as { full_name: string | null } | null)?.full_name ?? "Supervisor", mine: c.author_id === userId }));
   const members = ((stats ?? []) as GroupMember[]).sort((a, b) => (a.member_role === "owner" ? -1 : b.member_role === "owner" ? 1 : 0));
   const owners = Object.fromEntries((ownerRows ?? []).map((o) => [o.area as string, o.user_id as string]));
   // Team readiness: the group's average latest score, how many areas have a confident owner, and fixes done.
@@ -117,6 +124,17 @@ export default async function ProjectPage() {
             owners={owners}
             teamReadiness={teamReadiness}
           />
+          <RoomsCard projectId={current.id} rooms={rooms} initialCode={code} />
+          {comments.length > 0 && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-body">Supervisor comments</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <Comments projectId={current.id} path="/project" me={userId} comments={comments} />
+              </CardContent>
+            </Card>
+          )}
           <PrivacyNote />
           {isOwner && <DangerZone projectId={current.id} title={current.title} />}
         </aside>

@@ -12,7 +12,6 @@ export function navFor(role: UserRole | null): NavItem[] {
     return [
       { href: "/home", label: "Home", icon: "home" },
       { href: "/lecturer/rooms", label: "Rooms", icon: "rooms" },
-      { href: "/progress", label: "Cohort", icon: "progress" },
       { href: "/settings", label: "Settings", icon: "settings" },
     ];
   }
