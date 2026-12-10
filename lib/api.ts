@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { ZodError } from "zod";
 import { AiError } from "@/lib/ai/client";
 import { LimitError } from "@/lib/limits";
+import { getSettings } from "@/lib/settings";
 import { createClient } from "@/lib/supabase/server";
 import type { Profile } from "@/lib/types/db";
 
@@ -23,6 +24,8 @@ export async function requireApiUser() {
   const userId = data?.claims?.sub;
   if (!userId) throw new HttpError(401, "Please sign in again.");
   const { data: profile } = await supabase.from("profiles").select("*").eq("id", userId).maybeSingle<Profile>();
+  if (profile?.suspended_at) throw new HttpError(403, "This account is suspended.");
+  if (profile?.role !== "admin" && (await getSettings()).maintenance_mode) throw new HttpError(503, "Brainiac Viva is under maintenance. Please try again shortly.");
   if (!profile?.onboarded) throw new HttpError(403, "Finish onboarding first.");
   return { supabase, userId, profile };
 }
@@ -38,6 +41,8 @@ export function errorInfo(err: unknown): { status: number; message: string } {
         ? "The panel couldn't answer that one. Try rephrasing."
         : err.code === "not_configured"
           ? "AI is not configured on this server yet."
+          : err.code === "paused"
+            ? err.message
           : "The AI panel is busy right now. Please try again in a moment.";
     return { status: err.code === "refusal" ? 422 : 503, message };
   }

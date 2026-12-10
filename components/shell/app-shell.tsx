@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, BookOpenCheck, Building2, FolderOpen, Gavel, Home, LineChart, School, Settings, ShieldCheck, Users, type LucideIcon } from "lucide-react";
+import { Activity, BarChart3, BookOpenCheck, Building2, FolderOpen, Gavel, HeartPulse, Home, LineChart, Megaphone, School, ScrollText, Settings, ShieldCheck, SlidersHorizontal, TrendingUp, Users, type LucideIcon } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { ThemeToggle } from "@/components/brand/theme-toggle";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -20,7 +20,15 @@ const ICONS: Record<NavIcon, LucideIcon> = {
   users: Users,
   usage: BarChart3,
   institutions: Building2,
+  analytics: TrendingUp,
+  sessions: Activity,
+  announcements: Megaphone,
+  platform: SlidersHorizontal,
+  audit: ScrollText,
+  health: HeartPulse,
 };
+
+export { ICONS as NAV_ICONS };
 
 interface Props {
   nav: NavItem[];
@@ -46,7 +54,7 @@ export function AppShell({ nav, user, children }: Props) {
       {/* Desktop sidebar */}
       <aside className="sticky top-0 hidden h-dvh flex-col border-r bg-card/60 px-4 py-5 lg:flex">
         <Logo href="/home" className="px-2" />
-        <nav aria-label="App" className="mt-8 flex flex-1 flex-col gap-1">
+        <nav aria-label="App" className="mt-8 flex flex-1 flex-col gap-1 overflow-y-auto">
           {nav.map((item) => {
             const Icon = ICONS[item.icon];
             const active = isActive(item.href);
@@ -103,7 +111,7 @@ export function AppShell({ nav, user, children }: Props) {
         {/* Mobile bottom tabs */}
         <nav aria-label="App" className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 backdrop-blur lg:hidden">
           <ul className="mx-auto flex max-w-md justify-around px-1 pt-1">
-            {nav.slice(0, 5).map((item) => {
+            {(nav.some((n) => n.mobile) ? nav.filter((n) => n.mobile) : nav).slice(0, 5).map((item) => {
               const Icon = ICONS[item.icon];
               const active = isActive(item.href);
               return (

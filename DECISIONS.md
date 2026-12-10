@@ -46,3 +46,10 @@ Defaults chosen while building, so they can be revisited.
 - **Account deletion** removes storage files and projects the user owns (for the whole group), then the auth user; everything else cascades. Export is a single JSON download.
 - **E2E covers the guest demo,** because the signed-in flow needs a real Google account. The upload, coach and signed-in defense paths were checked by hand and by scripts against the live database.
 - **Admin sign-in (`/admin-login`)** uses email + password, at the owner's request; students and lecturers stay Google-only. The page signs straight back out any account that isn't `role = admin` and shows the same error as a wrong password, and it is rate-limited per IP and per email. The admin account is created in the Supabase dashboard, never in code or migrations, so no password lives in the repo. Supabase's Email provider must stay enabled for this; the app has no email sign-up screen, and a self-made email account can never become admin (the profile trigger blocks it).
+
+## Admin platform (Dec 2026)
+- Platform switches (maintenance mode, AI kill switch, guest demo, lecturer sign-ups, free defenses, daily-limit multiplier) live in `app_settings`, read through `lib/settings.ts` with a 30 s cache that is cleared the moment an admin saves.
+- Suspension sets `profiles.suspended_at` and also bans the user in Supabase Auth, so their session can't refresh. Only admins can change it (enforced by the `protect_profile_fields` trigger, not just the UI).
+- Every admin action is written to `admin_audit` by the server. Admins can read the log; nobody can edit it from the app.
+- Admin pages show counts, scores and setup choices only. Project titles, documents and transcripts are never shown to admins.
+- Admin accounts can't be changed or deleted from the dashboard, to stop accidental lock-outs.

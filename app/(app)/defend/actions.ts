@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { actionError, HttpError, requireApiUser, type ActionResult } from "@/lib/api";
 import { FREE_DEFENSES } from "@/lib/limits";
+import { getSettings } from "@/lib/settings";
 import { QUESTION_AREAS } from "@/lib/ai/prompts/shared";
 
 const SessionInput = z.object({
@@ -31,7 +32,7 @@ export async function createSession(raw: z.input<typeof SessionInput>): Promise<
         .from("verdicts")
         .select("id, defense_sessions!inner(user_id)", { count: "exact", head: true })
         .eq("defense_sessions.user_id", userId);
-      if ((count ?? 0) >= FREE_DEFENSES) {
+      if ((count ?? 0) >= ((await getSettings()).free_defenses ?? FREE_DEFENSES)) {
         throw new HttpError(402, "You've used your free mock defense. Pro unlocks unlimited sessions (coming soon). Coaching stays free.");
       }
     }

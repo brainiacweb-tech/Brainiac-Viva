@@ -1,0 +1,12 @@
+import { AdminTabs } from "@/components/admin/admin-tabs";
+import { requireAdmin } from "@/lib/auth";
+
+export default async function AdminLayout({ children }: { children: React.ReactNode }) {
+  await requireAdmin();
+  return (
+    <>
+      <AdminTabs />
+      {children}
+    </>
+  );
+}

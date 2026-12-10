@@ -15,6 +15,8 @@ export interface Profile {
   programme: string | null;
   level: StudyLevel | null;
   is_pro: boolean;
+  suspended_at: string | null;
+  suspended_reason: string | null;
   onboarded: boolean;
   settings: { voice?: boolean; theme?: "light" | "dark" | "system" };
   created_at: string;

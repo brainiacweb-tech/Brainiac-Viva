@@ -30,16 +30,8 @@ export async function deleteAccount(confirmText: string): Promise<{ ok: boolean;
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return { ok: false, error: "Not signed in." };
-  const { createAdminClient } = await import("@/lib/supabase/admin");
-  const admin = createAdminClient();
-  const { data: owned } = await admin.from("projects").select("id").eq("owner_id", user.id);
-  for (const p of owned ?? []) {
-    const { data: files } = await admin.storage.from("documents").list(p.id, { limit: 1000 });
-    if (files?.length) await admin.storage.from("documents").remove(files.map((f) => `${p.id}/${f.name}`));
-  }
-  if (owned?.length) await admin.from("projects").delete().in("id", owned.map((p) => p.id));
-  const { error } = await admin.auth.admin.deleteUser(user.id);
-  if (error) return { ok: false, error: "Couldn't delete the account. Try again or contact us." };
+  const { deleteUserCompletely } = await import("@/lib/account");
+  if (!(await deleteUserCompletely(user.id))) return { ok: false, error: "Couldn't delete the account. Try again or contact us." };
   await supabase.auth.signOut();
   return { ok: true };
 }

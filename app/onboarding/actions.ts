@@ -2,6 +2,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { getSettings } from "@/lib/settings";
 import { safeNext } from "@/lib/safe-redirect";
 
 const schema = z
@@ -31,6 +32,9 @@ export async function completeOnboarding(_prev: OnboardingState, formData: FormD
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
+  if (v.role === "lecturer" && !(await getSettings()).lecturer_signups) {
+    return { error: "Lecturer sign-ups are closed right now. Join as a student, or contact the Brainiac Viva team." };
+  }
 
   let institutionId = v.institutionId || null;
   if (!institutionId && v.institutionOther) {

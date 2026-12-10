@@ -5,13 +5,14 @@ import { PanelistAvatar } from "@/components/panel/panelist-avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { loadDemoProject } from "@/lib/data/demo";
+import { getSettings } from "@/lib/settings";
 import { DEFAULT_PANEL } from "@/lib/panel/panelists";
 
 export const metadata: Metadata = { title: "Try the demo" };
 export const dynamic = "force-dynamic";
 
 export default async function DemoPage() {
-  const demo = await loadDemoProject();
+  const [demo, settings] = await Promise.all([loadDemoProject(), getSettings()]);
   const a = demo?.ctxProject.analysis;
   return (
     <section className="hall-bg">
@@ -55,7 +56,9 @@ export default async function DemoPage() {
         </div>
 
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-          {demo ? (
+          {!settings.demo_enabled ? (
+            <p className="rounded-lg border border-dashed p-4 text-small text-muted-foreground">The guest demo is paused right now. Sign in with Google to practise with your own project.</p>
+          ) : demo ? (
             <Button asChild size="lg">
               <Link href="/demo/live">
                 <Gavel /> Start the demo defense

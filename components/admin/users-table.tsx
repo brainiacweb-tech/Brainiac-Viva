@@ -1,7 +1,8 @@
 "use client";
+import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
-import { Check, Crown, Download, Search, X } from "lucide-react";
-import { setLecturerStatus, setUserPro, setUserRole } from "@/app/(app)/admin/actions";
+import { Ban, Check, Crown, Download, Search, X } from "lucide-react";
+import { bulkUsers, setLecturerStatus, setUserPro, setUserRole } from "@/app/(app)/admin/actions";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -22,7 +23,17 @@ export interface AdminUserRow {
   sessions: number;
   bestScore: number | null;
   isMe: boolean;
+  suspended: boolean;
 }
+
+const BULK = [
+  ["pro_on", "Grant Pro"],
+  ["pro_off", "Remove Pro"],
+  ["approve", "Approve lecturers"],
+  ["reject", "Reject lecturers"],
+  ["suspend", "Suspend"],
+  ["unsuspend", "Unsuspend"],
+] as const;
 
 const FILTERS = [
   ["all", "Everyone"],
@@ -32,6 +43,7 @@ const FILTERS = [
   ["admin", "Admins"],
   ["pro", "Pro"],
   ["new", "Not onboarded"],
+  ["suspended", "Suspended"],
 ] as const;
 
 export function UsersTable({ rows }: { rows: AdminUserRow[] }) {
@@ -39,6 +51,8 @@ export function UsersTable({ rows }: { rows: AdminUserRow[] }) {
   const [filter, setFilter] = useState<(typeof FILTERS)[number][0]>("all");
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [note, setNote] = useState<string | null>(null);
 
   const shown = useMemo(() => {
     const needle = q.trim().toLowerCase();
@@ -50,9 +64,32 @@ export function UsersTable({ rows }: { rows: AdminUserRow[] }) {
       if (filter === "admin") return r.role === "admin";
       if (filter === "pro") return r.isPro;
       if (filter === "new") return !r.onboarded;
+      if (filter === "suspended") return r.suspended;
       return true;
     });
   }, [rows, q, filter]);
+
+  const selectable = shown.filter((r) => r.role !== "admin").map((r) => r.id);
+  const allOn = selectable.length > 0 && selectable.every((id) => selected.has(id));
+  const toggle = (id: string) =>
+    setSelected((s) => {
+      const n = new Set(s);
+      if (n.has(id)) n.delete(id);
+      else n.add(id);
+      return n;
+    });
+  const runBulk = (op: (typeof BULK)[number][0], label: string) => {
+    const ids = [...selected];
+    if (!ids.length || !confirm(`${label} for ${ids.length} selected user(s)?`)) return;
+    start(async () => {
+      setError(null);
+      setNote(null);
+      const r = await bulkUsers(ids, op);
+      if (!r.ok) return setError(r.error ?? "Something went wrong.");
+      setNote(`${label}: ${"changed" in r ? (r.changed ?? 0) : 0} user(s) updated.`);
+      setSelected(new Set());
+    });
+  };
 
   const run = (fn: () => Promise<{ ok: boolean; error?: string }>) =>
     start(async () => {
@@ -63,8 +100,8 @@ export function UsersTable({ rows }: { rows: AdminUserRow[] }) {
 
   const exportCsv = () => {
     const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-    const head = ["Name", "Email", "Role", "Lecturer status", "Pro", "Institution", "Department", "Joined", "Mock defenses", "Best score"];
-    const lines = shown.map((r) => [r.name, r.email, r.role ?? "onboarding", r.lecturerStatus ?? "", r.isPro ? "Yes" : "No", r.institution, r.department, r.createdAt.slice(0, 10), r.sessions, r.bestScore ?? ""].map(esc).join(","));
+    const head = ["Name", "Email", "Role", "Lecturer status", "Suspended", "Pro", "Institution", "Department", "Joined", "Mock defenses", "Best score"];
+    const lines = shown.map((r) => [r.name, r.email, r.role ?? "onboarding", r.lecturerStatus ?? "", r.suspended ? "Yes" : "No", r.isPro ? "Yes" : "No", r.institution, r.department, r.createdAt.slice(0, 10), r.sessions, r.bestScore ?? ""].map(esc).join(","));
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([[head.map(esc).join(","), ...lines].join("\n")], { type: "text/csv" }));
     a.download = `brainiac-viva-users-${new Date().toISOString().slice(0, 10)}.csv`;
@@ -92,12 +129,35 @@ export function UsersTable({ rows }: { rows: AdminUserRow[] }) {
       <p className="text-small text-muted-foreground">
         {shown.length} of {rows.length} users
       </p>
+      {selected.size > 0 && (
+        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-accent/40 bg-accent/10 p-2.5" role="region" aria-label="Bulk actions">
+          <span className="px-1 text-small font-medium">{selected.size} selected</span>
+          {BULK.map(([op, label]) => (
+            <Button key={op} size="sm" variant={op === "suspend" ? "destructive" : "outline"} className="h-8" disabled={pending} onClick={() => runBulk(op, label)}>
+              {label}
+            </Button>
+          ))}
+          <Button size="sm" variant="ghost" className="h-8" onClick={() => setSelected(new Set())}>
+            Clear
+          </Button>
+        </div>
+      )}
+      {note && <Alert tone="success">{note}</Alert>}
       {error && <Alert tone="error">{error}</Alert>}
 
       <div className="overflow-x-auto rounded-xl border">
         <table className="w-full min-w-[860px] text-small">
           <thead className="bg-secondary/60 text-left text-muted-foreground">
             <tr>
+              <th scope="col" className="w-10 px-3 py-2">
+                <input
+                  type="checkbox"
+                  className="size-4 accent-[var(--primary)]"
+                  checked={allOn}
+                  onChange={() => setSelected(allOn ? new Set() : new Set(selectable))}
+                  aria-label="Select all shown users"
+                />
+              </th>
               <th scope="col" className="px-3 py-2 font-medium">User</th>
               <th scope="col" className="px-3 py-2 font-medium">Role</th>
               <th scope="col" className="px-3 py-2 font-medium">Institution</th>
@@ -111,10 +171,23 @@ export function UsersTable({ rows }: { rows: AdminUserRow[] }) {
             {shown.map((r) => {
               const locked = r.role === "admin";
               return (
-                <tr key={r.id} className="bg-card align-top">
+                <tr key={r.id} className={cn("bg-card align-top", r.suspended && "opacity-70")}>
+                  <td className="px-3 py-3">
+                    {!locked && (
+                      <input type="checkbox" className="size-4 accent-[var(--primary)]" checked={selected.has(r.id)} onChange={() => toggle(r.id)} aria-label={`Select ${r.name}`} />
+                    )}
+                  </td>
                   <td className="px-3 py-2.5">
                     <p className="font-medium">
-                      {r.name} {r.isMe && <span className="text-xs text-muted-foreground">(you)</span>}
+                      <Link href={`/admin/users/${r.id}`} className="underline-offset-2 hover:underline">
+                        {r.name}
+                      </Link>{" "}
+                      {r.isMe && <span className="text-xs text-muted-foreground">(you)</span>}
+                      {r.suspended && (
+                        <span className="ml-1 inline-flex items-center gap-1 rounded-full bg-danger/15 px-2 py-0.5 text-xs text-danger">
+                          <Ban className="size-3" aria-hidden /> Suspended
+                        </span>
+                      )}
                     </p>
                     <p className="text-xs text-muted-foreground">{r.email}</p>
                   </td>
@@ -189,7 +262,7 @@ export function UsersTable({ rows }: { rows: AdminUserRow[] }) {
             })}
             {shown.length === 0 && (
               <tr>
-                <td colSpan={7} className="px-3 py-6 text-center text-muted-foreground">
+                <td colSpan={8} className="px-3 py-6 text-center text-muted-foreground">
                   No users match.
                 </td>
               </tr>

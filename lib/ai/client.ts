@@ -21,10 +21,16 @@ export type AiKind =
 
 type Effort = "low" | "medium" | "high";
 
+/** Admin kill switch (/admin/settings): stops every AI call platform-wide without a deploy. */
+async function assertAiEnabled() {
+  const { getSettings } = await import("@/lib/settings");
+  if (!(await getSettings()).ai_enabled) throw new AiError("The AI panel is paused by the admins for a moment. Please try again later.", "paused");
+}
+
 export class AiError extends Error {
   constructor(
     message: string,
-    public readonly code: "refusal" | "invalid_output" | "unavailable" | "not_configured",
+    public readonly code: "refusal" | "invalid_output" | "unavailable" | "not_configured" | "paused",
   ) {
     super(message);
   }
@@ -94,6 +100,7 @@ function toUsage(u: UsageLike, model: string): CallResult<unknown>["usage"] {
 
 /** One structured call: validated against the Zod schema, retried once on invalid output. */
 export async function callStructured<T>(opts: StructuredCall<T>): Promise<CallResult<T>> {
+  await assertAiEnabled();
   if (aiMocked()) return { data: opts.schema.parse(opts.mock()), usage: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, model: "mock" } };
 
   let lastError: unknown;
@@ -120,6 +127,7 @@ export async function callStructured<T>(opts: StructuredCall<T>): Promise<CallRe
  * the question text while it is still being "spoken". The final object is validated like callStructured.
  */
 export async function streamStructured<T>(opts: StructuredCall<T>, onText: (jsonSoFar: string) => void): Promise<CallResult<T>> {
+  await assertAiEnabled();
   if (aiMocked()) {
     const data = opts.schema.parse(opts.mock());
     const json = JSON.stringify(data);

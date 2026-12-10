@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
 import type { Profile } from "@/lib/types/db";
+import { getSettings } from "@/lib/settings";
 
 /** Current user + profile, memoised per request. Null when signed out or Supabase isn't configured. */
 export const getCurrentProfile = cache(async (): Promise<{ userId: string; profile: Profile } | null> => {
@@ -22,6 +23,8 @@ export const getCurrentProfile = cache(async (): Promise<{ userId: string; profi
 export async function requireProfile() {
   const current = await getCurrentProfile();
   if (!current) redirect("/login");
+  if (current.profile.suspended_at) redirect("/suspended");
+  if (current.profile.role !== "admin" && (await getSettings()).maintenance_mode) redirect("/maintenance");
   if (!current.profile.onboarded) redirect("/onboarding");
   return current;
 }

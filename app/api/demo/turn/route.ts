@@ -6,6 +6,7 @@ import { errorResponse, HttpError } from "@/lib/api";
 import { loadDemoProject } from "@/lib/data/demo";
 import { clientIp, LimitError, rateLimit } from "@/lib/limits";
 import { DEMO_TURNS, demoStartAllowed } from "@/lib/panel/demo-limits";
+import { getSettings } from "@/lib/settings";
 import { generatePanelTurn, sseResponse } from "@/lib/panel/engine";
 import { DEFAULT_PANEL } from "@/lib/panel/panelists";
 
@@ -30,6 +31,7 @@ export async function POST(req: Request) {
     const ip = clientIp(req.headers);
     rateLimit(`demo-turn:${ip}`, 10);
     parsed = Body.parse(await req.json());
+    if (!(await getSettings()).demo_enabled) throw new HttpError(503, "The guest demo is paused right now. Sign in with Google to practise with your own project.");
     if (parsed.transcript.length === 0) {
       if ((await cookies()).get("bv_demo_done")?.value === "1") {
         throw new LimitError("You've had your free demo defense. Sign in with Google to keep practising with your own project.", 402);

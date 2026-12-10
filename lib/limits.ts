@@ -29,7 +29,8 @@ export class LimitError extends Error {
 
 /** Throws LimitError when the user has used up today's calls of this kind. */
 export async function assertDailyCap(userId: string, kind: AiKind, isPro: boolean) {
-  const cap = DAILY_CAPS[kind] * (isPro ? PRO_MULTIPLIER : 1);
+  const { getSettings } = await import("@/lib/settings");
+  const cap = Math.round(DAILY_CAPS[kind] * (isPro ? PRO_MULTIPLIER : 1) * ((await getSettings()).cap_multiplier || 1));
   const since = new Date();
   since.setUTCHours(0, 0, 0, 0);
   const { count, error } = await createAdminClient()

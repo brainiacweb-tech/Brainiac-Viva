@@ -14,7 +14,7 @@ export default async function AdminUsersPage() {
   const [{ data: profiles }, { data: sessions }, { data: verdicts }] = await Promise.all([
     admin
       .from("profiles")
-      .select("id, full_name, email, role, lecturer_status, is_pro, onboarded, department, programme, level, created_at, institutions(name)")
+      .select("id, full_name, email, role, lecturer_status, is_pro, onboarded, department, programme, level, created_at, suspended_at, institutions(name)")
       .not("email", "like", "%.invalid")
       .order("created_at", { ascending: false })
       .limit(2000),
@@ -44,11 +44,12 @@ export default async function AdminUsersPage() {
     sessions: sessionCount.get(p.id as string) ?? 0,
     bestScore: best.get(p.id as string) ?? null,
     isMe: p.id === userId,
+    suspended: Boolean(p.suspended_at),
   }));
 
   return (
     <>
-      <PageHeader icon={Users} title="Users" description="Everyone with an account. Approve lecturers, change roles and grant Pro. Admin accounts can't be changed here." />
+      <PageHeader icon={Users} title="Users" description="Everyone with an account. Open a name for full details. Tick several users for bulk actions. Admin accounts can't be changed here." />
       <UsersTable rows={rows} />
     </>
   );
