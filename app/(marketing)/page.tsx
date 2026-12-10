@@ -9,6 +9,7 @@ import {
   ListChecks,
   MessagesSquare,
   Mic,
+  Plus,
   PlayCircle,
   Presentation,
   ShieldCheck,
@@ -179,9 +180,7 @@ export default function LandingPage() {
               <details key={f.q} className="group px-5 py-1 [&_summary::-webkit-details-marker]:hidden">
                 <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 font-medium">
                   {f.q}
-                  <span className="text-xl text-muted-foreground transition-transform group-open:rotate-45" aria-hidden>
-                    +
-                  </span>
+                  <Plus className="size-5 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-45" aria-hidden />
                 </summary>
                 <p className="pb-5 text-small leading-relaxed text-muted-foreground">{f.a}</p>
               </details>

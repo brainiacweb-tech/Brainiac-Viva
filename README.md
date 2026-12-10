@@ -120,14 +120,14 @@ scripts/              promote-user, icon generation
 
 | Milestone | Scope | Status |
 | --- | --- | --- |
-| M1 | Foundation: design system, landing, Google auth, onboarding, PWA shell, schema + RLS | ✅ |
-| M2 | Projects & documents: CRUD, upload, parsing (PDF/DOCX/PPTX), Project Analysis | ⏳ |
-| M3 | Mock Defense: setup, Defense Room UI, streaming panel engine, voice, transcripts, guest demo | ⏳ |
-| M4 | Verdict & Progress: grading, radar, share card, progress, retry weak spots | ⏳ |
-| M5 | Coach Me | ⏳ |
-| M6 | Group Mode | ⏳ |
-| M7 | Lecturer Portal | ⏳ |
-| M8 | Polish & ship: caps, admin, a11y pass, E2E, deploy | ⏳ |
+| M1 | Foundation: design system, landing, Google auth, onboarding, PWA shell, schema + RLS | Done |
+| M2 | Projects & documents: CRUD, upload, parsing (PDF/DOCX/PPTX), Project Analysis | Planned |
+| M3 | Mock Defense: setup, Defense Room UI, streaming panel engine, voice, transcripts, guest demo | Planned |
+| M4 | Verdict & Progress: grading, radar, share card, progress, retry weak spots | Planned |
+| M5 | Coach Me | Planned |
+| M6 | Group Mode | Planned |
+| M7 | Lecturer Portal | Planned |
+| M8 | Polish & ship: caps, admin, a11y pass, E2E, deploy | Planned |
 
 ## How the AI engines work
 

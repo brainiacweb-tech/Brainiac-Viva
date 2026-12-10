@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, BookOpenCheck, CheckCircle2, Circle, FileUp, Gavel, Hourglass, School } from "lucide-react";
+import { ArrowRight, BookOpenCheck, CheckCircle2, Circle, FileUp, Gavel, Hand, Hourglass, School } from "lucide-react";
 import { PageHeader } from "@/components/shell/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -44,7 +44,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <PageHeader title={`Hi ${firstName(profile)} 👋🏾`} description="Chale, breathe. You know this project better than anyone." />
+      <PageHeader icon={Hand} title={`Hi ${firstName(profile)}`} description="Chale, breathe. You know this project better than anyone." />
       <div className="grid gap-5 md:grid-cols-[1.3fr_1fr]">
         <Card>
           <CardHeader>
