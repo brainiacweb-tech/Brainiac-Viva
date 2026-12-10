@@ -4,12 +4,16 @@ import { ArrowRight, BookOpenCheck, CheckCircle2, Circle, FileUp, Gavel, Hand, H
 import { PageHeader } from "@/components/shell/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { ReadinessMeter } from "@/components/progress/readiness-meter";
 import { firstName, requireProfile } from "@/lib/auth";
+import { loadProgress } from "@/lib/data/progress";
+import { daysUntil, getCurrentProject } from "@/lib/data/projects";
+import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Home" };
 
 export default async function HomePage() {
-  const { profile } = await requireProfile();
+  const { profile, userId } = await requireProfile();
 
   if (profile.role === "lecturer" && profile.lecturer_status !== "approved") {
     return <LecturerPending rejected={profile.lecturer_status === "rejected"} />;
@@ -36,15 +40,31 @@ export default async function HomePage() {
     );
   }
 
+  const supabase = await createClient();
+  const { current } = await getCurrentProject(supabase, userId);
+  const [progress, coach] = current
+    ? await Promise.all([
+        loadProgress(supabase, userId, current.id),
+        supabase.from("coach_outputs").select("id", { count: "exact", head: true }).eq("project_id", current.id),
+      ])
+    : [null, null];
+  const days = current ? daysUntil(current.defense_date) : null;
+
   const steps = [
-    { done: false, icon: FileUp, title: "Create your project & upload chapters", href: "/project", cta: "Set up project" },
-    { done: false, icon: BookOpenCheck, title: "Review your coaching pack", href: "/coach", cta: "Open coach" },
-    { done: false, icon: Gavel, title: "Take your first mock defense", href: "/defend", cta: "Face the panel" },
+    { done: Boolean(current?.analysis), icon: FileUp, title: "Create your project & upload chapters", href: "/project", cta: "Set up project" },
+    { done: (coach?.count ?? 0) > 0, icon: BookOpenCheck, title: "Review your coaching pack", href: "/coach", cta: "Open coach" },
+    { done: Boolean(progress?.lastVerdict), icon: Gavel, title: "Take your first mock defense", href: "/defend", cta: "Face the panel" },
   ];
+  const next = steps.findIndex((s) => !s.done);
 
   return (
     <>
-      <PageHeader icon={Hand} title={`Hi ${firstName(profile)}`} description="Chale, breathe. You know this project better than anyone." />
+      <PageHeader icon={Hand} title={`Hi ${firstName(profile)}`} description={
+          days !== null && days >= 0
+            ? `${days === 0 ? "Defense day is today" : `${days} day${days === 1 ? "" : "s"} to your defense`}. Chale, breathe. You know this project better than anyone.`
+            : "Chale, breathe. You know this project better than anyone."
+        }
+      />
       <div className="grid gap-5 md:grid-cols-[1.3fr_1fr]">
         <Card>
           <CardHeader>
@@ -60,7 +80,7 @@ export default async function HomePage() {
                     <p className="text-xs text-muted-foreground">Step {i + 1}</p>
                     <p className="font-medium">{s.title}</p>
                   </div>
-                  <Button asChild size="sm" variant={i === 0 ? "default" : "ghost"} className="h-11 shrink-0">
+                  <Button asChild size="sm" variant={i === next ? "default" : "ghost"} className="h-11 shrink-0">
                     <Link href={s.href} aria-label={s.cta}>
                       <ArrowRight />
                     </Link>
@@ -76,16 +96,10 @@ export default async function HomePage() {
             <CardDescription>Combines your recent scores, question coverage and fixes done.</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-1 flex-col items-center justify-center pb-8">
-            <div className="relative grid size-36 place-items-center">
-              <svg viewBox="0 0 100 100" className="absolute inset-0 -rotate-90" aria-hidden>
-                <circle cx="50" cy="50" r="44" fill="none" stroke="var(--muted)" strokeWidth="8" />
-              </svg>
-              <div className="text-center">
-                <p className="font-display text-4xl font-semibold tabular-nums">0%</p>
-                <p className="text-xs text-muted-foreground">not started</p>
-              </div>
-            </div>
-            <p className="mt-4 text-center text-small text-muted-foreground">Upload your chapters to start the meter.</p>
+            <ReadinessMeter value={progress?.readiness ?? 0} />
+            <p className="mt-4 text-center text-small text-muted-foreground">
+              {!current ? "Upload your chapters to start the meter." : progress?.lastVerdict ? `Last score: ${progress.lastVerdict.score}/100 (Grade ${progress.lastVerdict.grade}).` : "Take a mock defense to move the meter."}
+            </p>
           </CardContent>
         </Card>
       </div>
