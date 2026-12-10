@@ -13,9 +13,8 @@ export const dynamic = "force-dynamic";
 export default async function AdminLoginPage() {
   // Already signed in: admins go straight to the admin page; anyone else can still sign in here to switch accounts.
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { data: claimsData } = await supabase.auth.getClaims();
+  const user = claimsData?.claims?.sub ? { id: claimsData.claims.sub, email: claimsData.claims.email as string | undefined } : null;
   let signedInAs: string | null = null;
   if (user) {
     const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();

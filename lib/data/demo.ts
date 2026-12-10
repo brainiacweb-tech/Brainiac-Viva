@@ -1,5 +1,5 @@
 import "server-only";
-import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import type { ContextDocument, ContextProject } from "@/lib/ai/context";
 import type { Analysis } from "@/lib/ai/prompts/analysis";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -8,7 +8,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
  * The seeded, clearly labelled demo project. Read with the service role because guests are not signed in;
  * only rows flagged is_demo are ever returned.
  */
-export const loadDemoProject = cache(async () => {
+// Cached across requests for 10 minutes: the demo project never changes between seeds.
+export const loadDemoProject = unstable_cache(async () => {
   let admin;
   try {
     admin = createAdminClient();
@@ -32,4 +33,4 @@ export const loadDemoProject = cache(async () => {
     analysis: project.analysis as Analysis | null,
   };
   return { id: project.id as string, ctxProject, docs: (docs ?? []) as ContextDocument[] };
-});
+}, ["demo-project"], { revalidate: 600 });

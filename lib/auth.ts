@@ -9,13 +9,13 @@ import type { Profile } from "@/lib/types/db";
 export const getCurrentProfile = cache(async (): Promise<{ userId: string; profile: Profile } | null> => {
   if (!isSupabaseConfigured()) return null;
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return null;
-  const { data: profile } = await supabase.from("profiles").select("*").eq("id", user.id).maybeSingle<Profile>();
+  // getClaims verifies the session JWT locally (asymmetric signing keys), so no round trip to Supabase Auth.
+  const { data } = await supabase.auth.getClaims();
+  const userId = data?.claims?.sub;
+  if (!userId) return null;
+  const { data: profile } = await supabase.from("profiles").select("*").eq("id", userId).maybeSingle<Profile>();
   if (!profile) return null;
-  return { userId: user.id, profile };
+  return { userId, profile };
 });
 
 /** For app pages: must be signed in AND onboarded. */

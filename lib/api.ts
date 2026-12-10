@@ -18,13 +18,13 @@ export class HttpError extends Error {
 /** Signed-in, onboarded user for route handlers and server actions. */
 export async function requireApiUser() {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) throw new HttpError(401, "Please sign in again.");
-  const { data: profile } = await supabase.from("profiles").select("*").eq("id", user.id).maybeSingle<Profile>();
+  // getClaims verifies the session JWT locally against the project's signing keys: no round trip to Supabase.
+  const { data } = await supabase.auth.getClaims();
+  const userId = data?.claims?.sub;
+  if (!userId) throw new HttpError(401, "Please sign in again.");
+  const { data: profile } = await supabase.from("profiles").select("*").eq("id", userId).maybeSingle<Profile>();
   if (!profile?.onboarded) throw new HttpError(403, "Finish onboarding first.");
-  return { supabase, userId: user.id, profile };
+  return { supabase, userId, profile };
 }
 
 /** Maps known errors to a friendly message + status. Never leaks internals or project content. */
