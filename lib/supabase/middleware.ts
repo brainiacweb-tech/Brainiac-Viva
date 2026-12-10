@@ -36,7 +36,7 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  if (user && path === "/login") {
+  if (user && (path === "/login" || path === "/admin-login")) {
     const url = request.nextUrl.clone();
     url.pathname = "/home";
     url.search = "";
