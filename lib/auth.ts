@@ -29,3 +29,10 @@ export async function requireProfile() {
 export function firstName(p: Pick<Profile, "full_name">) {
   return p.full_name?.split(" ")[0] ?? "there";
 }
+
+/** For admin pages: anyone else is sent to their own home. */
+export async function requireAdmin() {
+  const current = await requireProfile();
+  if (current.profile.role !== "admin") redirect("/home");
+  return current;
+}

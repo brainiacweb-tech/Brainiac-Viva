@@ -1,6 +1,6 @@
 import type { UserRole } from "@/lib/types/db";
 
-export type NavIcon = "home" | "project" | "coach" | "defend" | "progress" | "rooms" | "admin" | "settings";
+export type NavIcon = "home" | "project" | "coach" | "defend" | "progress" | "rooms" | "admin" | "settings" | "users" | "usage" | "institutions";
 export interface NavItem {
   href: string;
   label: string;
@@ -8,6 +8,15 @@ export interface NavItem {
 }
 
 export function navFor(role: UserRole | null): NavItem[] {
+  if (role === "admin") {
+    return [
+      { href: "/admin", label: "Overview", icon: "admin" },
+      { href: "/admin/users", label: "Users", icon: "users" },
+      { href: "/admin/usage", label: "Usage", icon: "usage" },
+      { href: "/admin/institutions", label: "Institutions", icon: "institutions" },
+      { href: "/settings", label: "Settings", icon: "settings" },
+    ];
+  }
   if (role === "lecturer") {
     return [
       { href: "/home", label: "Home", icon: "home" },
@@ -22,6 +31,5 @@ export function navFor(role: UserRole | null): NavItem[] {
     { href: "/defend", label: "Defend", icon: "defend" },
     { href: "/progress", label: "Progress", icon: "progress" },
   ];
-  if (role === "admin") student.push({ href: "/admin", label: "Admin", icon: "admin" });
   return student;
 }

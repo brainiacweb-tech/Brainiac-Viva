@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpenCheck, FolderOpen, Gavel, Home, LineChart, School, Settings, ShieldCheck, type LucideIcon } from "lucide-react";
+import { BarChart3, BookOpenCheck, Building2, FolderOpen, Gavel, Home, LineChart, School, Settings, ShieldCheck, Users, type LucideIcon } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { ThemeToggle } from "@/components/brand/theme-toggle";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -17,6 +17,9 @@ const ICONS: Record<NavIcon, LucideIcon> = {
   rooms: School,
   admin: ShieldCheck,
   settings: Settings,
+  users: Users,
+  usage: BarChart3,
+  institutions: Building2,
 };
 
 interface Props {
@@ -27,7 +30,10 @@ interface Props {
 
 export function AppShell({ nav, user, children }: Props) {
   const pathname = usePathname();
-  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  // The most specific matching item wins, so "Overview" (/admin) isn't also lit up on /admin/users.
+  const matches = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  const activeHref = nav.filter((n) => matches(n.href)).sort((a, b) => b.href.length - a.href.length)[0]?.href;
+  const isActive = (href: string) => href === activeHref;
   const initials = user.name
     .split(" ")
     .map((s) => s[0])

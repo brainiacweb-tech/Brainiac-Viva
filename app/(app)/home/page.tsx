@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { ArrowRight, BookOpenCheck, CheckCircle2, Circle, FileUp, Gavel, Hand, Hourglass, School } from "lucide-react";
 import { PageHeader } from "@/components/shell/page-header";
 import { Button } from "@/components/ui/button";
@@ -14,6 +15,7 @@ export const metadata: Metadata = { title: "Home" };
 
 export default async function HomePage() {
   const { profile, userId } = await requireProfile();
+  if (profile.role === "admin") redirect("/admin");
 
   if (profile.role === "lecturer" && profile.lecturer_status !== "approved") {
     return <LecturerPending rejected={profile.lecturer_status === "rejected"} />;

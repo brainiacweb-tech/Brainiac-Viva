@@ -1,140 +1,160 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
-import { ShieldCheck } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, BarChart3, Building2, Clock, FolderOpen, Gavel, School, ShieldCheck, UserPlus, Users } from "lucide-react";
 import { LecturerApprovals } from "@/components/admin/lecturer-approvals";
 import { PageHeader } from "@/components/shell/page-header";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { costUsd } from "@/lib/ai/client";
-import { requireProfile } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
+import { loadUsage, money } from "@/lib/data/admin";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-export const metadata: Metadata = { title: "Admin" };
+export const metadata: Metadata = { title: "Admin overview" };
 export const dynamic = "force-dynamic";
 
-interface UsageRow {
-  kind: string;
-  model: string;
-  input_tokens: number;
-  output_tokens: number;
-  cache_read_tokens: number;
-  cache_write_tokens: number;
-}
-
-export default async function AdminPage() {
-  const { profile } = await requireProfile();
-  if (profile.role !== "admin") redirect("/home");
+export default async function AdminOverviewPage() {
+  await requireAdmin();
   const admin = createAdminClient();
-  const since = new Date(Date.now() - 30 * 86_400_000).toISOString();
-  const [pendingRes, usersRes, sessionsRes, usageRes, unlistedRes] = await Promise.all([
+  const week = new Date(Date.now() - 7 * 86_400_000).toISOString();
+  const count = (q: PromiseLike<{ count: number | null }>) => Promise.resolve(q).then((r) => r.count ?? 0);
+
+  const [students, lecturers, newThisWeek, projects, sessions, sessionsWeek, rooms, pendingRes, recentRes, usage, unlistedRes] = await Promise.all([
+    count(admin.from("profiles").select("id", { count: "exact", head: true }).eq("role", "student")),
+    count(admin.from("profiles").select("id", { count: "exact", head: true }).eq("role", "lecturer").eq("lecturer_status", "approved")),
+    count(admin.from("profiles").select("id", { count: "exact", head: true }).gte("created_at", week)),
+    count(admin.from("projects").select("id", { count: "exact", head: true }).eq("is_demo", false)),
+    count(admin.from("defense_sessions").select("id", { count: "exact", head: true })),
+    count(admin.from("defense_sessions").select("id", { count: "exact", head: true }).gte("started_at", week)),
+    count(admin.from("rooms").select("id", { count: "exact", head: true })),
     admin.from("profiles").select("id, full_name, email, department").eq("role", "lecturer").eq("lecturer_status", "pending").order("created_at"),
-    admin.from("profiles").select("id", { count: "exact", head: true }),
-    admin.from("defense_sessions").select("id", { count: "exact", head: true }).gte("started_at", since),
-    admin.from("usage_log").select("kind, model, input_tokens, output_tokens, cache_read_tokens, cache_write_tokens").gte("created_at", since).limit(20000),
+    admin.from("profiles").select("id, full_name, email, role, created_at").not("email", "like", "%.invalid").order("created_at", { ascending: false }).limit(6),
+    loadUsage(30),
     admin.from("profiles").select("settings").is("institution_id", null).limit(500),
   ]);
 
-  const byKind = new Map<string, { calls: number; inTok: number; outTok: number; cost: number }>();
-  let total = 0;
-  for (const u of (usageRes.data ?? []) as UsageRow[]) {
-    const c = costUsd(u.model, u.input_tokens, u.output_tokens, u.cache_read_tokens, u.cache_write_tokens);
-    total += c;
-    const k = byKind.get(u.kind) ?? { calls: 0, inTok: 0, outTok: 0, cost: 0 };
-    k.calls += 1;
-    k.inTok += u.input_tokens;
-    k.outTok += u.output_tokens;
-    k.cost += c;
-    byKind.set(u.kind, k);
-  }
-  const otherInstitutions = [
-    ...new Set((unlistedRes.data ?? []).map((u) => (u.settings as { institution_other?: string } | null)?.institution_other).filter((n): n is string => Boolean(n))),
-  ];
   const pending = (pendingRes.data ?? []).map((p) => ({ id: p.id as string, name: (p.full_name as string | null) ?? "Unknown", email: (p.email as string | null) ?? "", department: (p.department as string | null) ?? "" }));
+  const unlisted = new Set((unlistedRes.data ?? []).map((u) => (u.settings as { institution_other?: string } | null)?.institution_other).filter(Boolean)).size;
 
   return (
     <>
-      <PageHeader icon={ShieldCheck} title="Admin" description="Lecturer approvals, usage and AI cost. No project content is shown here." />
-      <div className="mb-6 grid gap-3 sm:grid-cols-3">
-        <Stat label="Users" value={String(usersRes.count ?? 0)} />
-        <Stat label="Mock defenses (30 days)" value={String(sessionsRes.count ?? 0)} />
-        <Stat label="AI cost (30 days)" value={`$${total.toFixed(2)}`} />
+      <PageHeader icon={ShieldCheck} title="Admin overview" description="The whole platform at a glance. No project content is ever shown to admins." />
+
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat icon={Users} label="Students" value={students} />
+        <Stat icon={School} label="Approved lecturers" value={lecturers} />
+        <Stat icon={UserPlus} label="New sign-ups (7 days)" value={newThisWeek} />
+        <Stat icon={FolderOpen} label="Projects" value={projects} />
+        <Stat icon={Gavel} label="Mock defenses" value={sessions} hint={`${sessionsWeek} this week`} />
+        <Stat icon={School} label="Defense Rooms" value={rooms} />
+        <Stat icon={BarChart3} label="AI cost (30 days)" value={money(usage.total.cost)} hint={`${usage.total.calls} AI calls`} />
+        <Stat icon={Clock} label="Lecturers waiting" value={pending.length} highlight={pending.length > 0} />
       </div>
-      <div className="grid gap-5 lg:grid-cols-2">
+
+      <div className="mt-6 grid gap-5 lg:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle className="text-body">Lecturers waiting for approval</CardTitle>
-            <CardDescription>Check they are real staff before approving: approved lecturers can create rooms.</CardDescription>
+            <CardDescription>Check they are real staff first: approved lecturers can create Defense Rooms and see shared student scores.</CardDescription>
           </CardHeader>
           <CardContent>
             <LecturerApprovals rows={pending} />
           </CardContent>
         </Card>
+
         <Card>
           <CardHeader>
-            <CardTitle className="text-body">Usage by feature (30 days)</CardTitle>
-            <CardDescription>Token counts and estimated cost from the usage log.</CardDescription>
+            <CardTitle className="flex items-center justify-between text-body">
+              Newest accounts
+              <Button asChild size="sm" variant="ghost">
+                <Link href="/admin/users">
+                  All users <ArrowRight />
+                </Link>
+              </Button>
+            </CardTitle>
           </CardHeader>
           <CardContent>
-            <table className="w-full text-small">
-              <thead className="text-left text-muted-foreground">
-                <tr>
-                  <th className="py-1 font-medium">Feature</th>
-                  <th className="py-1 text-right font-medium">Calls</th>
-                  <th className="py-1 text-right font-medium">Tokens in/out</th>
-                  <th className="py-1 text-right font-medium">Cost</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y">
-                {[...byKind.entries()]
-                  .sort((a, b) => b[1].cost - a[1].cost)
-                  .map(([k, v]) => (
-                    <tr key={k}>
-                      <td className="py-1.5">{k.replace(/_/g, " ")}</td>
-                      <td className="py-1.5 text-right tabular-nums">{v.calls}</td>
-                      <td className="py-1.5 text-right tabular-nums">
-                        {Math.round(v.inTok / 1000)}k / {Math.round(v.outTok / 1000)}k
-                      </td>
-                      <td className="py-1.5 text-right tabular-nums">${v.cost.toFixed(2)}</td>
-                    </tr>
-                  ))}
-                {byKind.size === 0 && (
-                  <tr>
-                    <td colSpan={4} className="py-3 text-muted-foreground">
-                      No AI usage yet.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
+            <ul className="divide-y">
+              {(recentRes.data ?? []).map((u) => (
+                <li key={u.id as string} className="flex items-center justify-between gap-3 py-2.5 text-small">
+                  <span className="min-w-0">
+                    <span className="block truncate font-medium">{(u.full_name as string | null) ?? "Unnamed"}</span>
+                    <span className="block truncate text-xs text-muted-foreground">{u.email as string}</span>
+                  </span>
+                  <span className="shrink-0 rounded-full bg-secondary px-2.5 py-0.5 text-xs capitalize">{(u.role as string | null) ?? "onboarding"}</span>
+                </li>
+              ))}
+            </ul>
           </CardContent>
         </Card>
-        {otherInstitutions.length > 0 && (
-          <Card className="lg:col-span-2">
-            <CardHeader>
-              <CardTitle className="text-body">Institutions to add</CardTitle>
-              <CardDescription>Typed in by users at onboarding. Add them to the institutions table.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <ul className="flex flex-wrap gap-2 text-small">
-                {otherInstitutions.map((n) => (
-                  <li key={n} className="rounded-full bg-secondary px-3 py-1">
-                    {n}
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center justify-between text-body">
+              AI cost by feature (30 days)
+              <Button asChild size="sm" variant="ghost">
+                <Link href="/admin/usage">
+                  Details <ArrowRight />
+                </Link>
+              </Button>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {usage.byKind.length === 0 ? (
+              <p className="text-small text-muted-foreground">No AI usage yet.</p>
+            ) : (
+              <ul className="space-y-2">
+                {usage.byKind.slice(0, 6).map(([k, v]) => (
+                  <li key={k} className="text-small">
+                    <div className="flex justify-between">
+                      <span className="capitalize">{k.replace(/_/g, " ")}</span>
+                      <span className="tabular-nums">{money(v.cost)}</span>
+                    </div>
+                    <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-muted">
+                      <div className="h-full rounded-full bg-accent" style={{ width: `${usage.total.cost ? (100 * v.cost) / usage.total.cost : 0}%` }} />
+                    </div>
                   </li>
                 ))}
               </ul>
-            </CardContent>
-          </Card>
-        )}
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center justify-between text-body">
+              Institutions
+              <Button asChild size="sm" variant="ghost">
+                <Link href="/admin/institutions">
+                  Manage <ArrowRight />
+                </Link>
+              </Button>
+            </CardTitle>
+            <CardDescription>
+              {unlisted > 0 ? `${unlisted} university name${unlisted === 1 ? "" : "s"} typed in at onboarding need adding to the list.` : "Every user's university is in the list."}
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button asChild variant="outline" size="sm">
+              <Link href="/admin/institutions">
+                <Building2 /> Open institutions
+              </Link>
+            </Button>
+          </CardContent>
+        </Card>
       </div>
     </>
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+function Stat({ icon: Icon, label, value, hint, highlight }: { icon: typeof Users; label: string; value: number | string; hint?: string; highlight?: boolean }) {
   return (
-    <Card>
+    <Card className={highlight ? "border-accent/60" : undefined}>
       <CardContent className="pt-5">
-        <p className="text-xs text-muted-foreground">{label}</p>
+        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <Icon className="size-3.5" aria-hidden /> {label}
+        </p>
         <p className="font-display text-title font-semibold tabular-nums">{value}</p>
+        {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
       </CardContent>
     </Card>
   );
