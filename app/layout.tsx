@@ -36,7 +36,9 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning className={`${inter.variable} ${sora.variable}`}>
-      <body className="min-h-dvh">
+      {/* Browser extensions (Grammarly, ColorZilla, password managers) inject attributes into <body>
+          before React hydrates. This only ignores attribute differences on <body> itself, not its children. */}
+      <body className="min-h-dvh" suppressHydrationWarning>
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-lg focus:bg-card focus:px-4 focus:py-2 focus:shadow">
           Skip to content
         </a>
