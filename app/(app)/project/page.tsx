@@ -4,6 +4,7 @@ import { CalendarDays, FolderOpen, Plus, ShieldCheck } from "lucide-react";
 import { AnalysisPanel } from "@/components/project/analysis-panel";
 import { DangerZone } from "@/components/project/danger-zone";
 import { DocumentList } from "@/components/project/document-list";
+import { GroupPanel, type GroupMember } from "@/components/project/group-panel";
 import { ProjectForm } from "@/components/project/project-form";
 import { ProjectSwitcher } from "@/components/project/project-switcher";
 import { Uploader } from "@/components/project/uploader";
@@ -12,7 +13,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireProfile } from "@/lib/auth";
+import { loadProgress } from "@/lib/data/progress";
 import { daysUntil, getCurrentProject, listDocuments } from "@/lib/data/projects";
+import { QUESTION_AREAS } from "@/lib/ai/prompts/shared";
+import { areaStrength } from "@/lib/group";
+import { readiness } from "@/lib/scoring";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "My Project" };
@@ -38,6 +43,25 @@ export default async function ProjectPage() {
   }
 
   const docs = await listDocuments(supabase, current.id);
+  const [{ data: stats }, { data: ownerRows }, progress] = await Promise.all([
+    supabase.rpc("project_member_stats", { p_project: current.id }),
+    supabase.from("area_owners").select("area, user_id").eq("project_id", current.id),
+    loadProgress(supabase, userId, current.id),
+  ]);
+  const members = ((stats ?? []) as GroupMember[]).sort((a, b) => (a.member_role === "owner" ? -1 : b.member_role === "owner" ? 1 : 0));
+  const owners = Object.fromEntries((ownerRows ?? []).map((o) => [o.area as string, o.user_id as string]));
+  // Team readiness: the group's average latest score, how many areas have a confident owner, and fixes done.
+  const scored = members.map((m) => m.last_score).filter((v): v is number => v !== null);
+  const teamReadiness = readiness({
+    recentScores: scored.length ? [Math.round(scored.reduce((a, b) => a + b, 0) / scored.length)] : [],
+    areasCovered: QUESTION_AREAS.filter((a) => {
+      const o = members.find((m) => m.user_id === owners[a]);
+      return o && (areaStrength(o.last_criteria, a) ?? 0) >= 60;
+    }).length,
+    totalAreas: QUESTION_AREAS.length,
+    fixesDone: progress.fixesDone,
+    fixesTotal: progress.fixesTotal,
+  });
   const days = daysUntil(current.defense_date);
   const isOwner = current.owner_id === userId;
 
@@ -84,6 +108,15 @@ export default async function ProjectPage() {
               <ProjectForm initial={current} />
             </CardContent>
           </Card>
+          <GroupPanel
+            projectId={current.id}
+            projectTitle={current.title}
+            me={userId}
+            isOwner={isOwner}
+            members={members}
+            owners={owners}
+            teamReadiness={teamReadiness}
+          />
           <PrivacyNote />
           {isOwner && <DangerZone projectId={current.id} title={current.title} />}
         </aside>
