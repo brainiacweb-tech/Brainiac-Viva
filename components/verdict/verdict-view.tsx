@@ -1,11 +1,12 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { animate, useReducedMotion } from "framer-motion";
+import { animate } from "framer-motion";
 import { ArrowRight, Check, ChevronDown, Crosshair, LineChart, Share2, Skull, Sparkles, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { CriteriaScores } from "@/lib/rubric";
+import { useReducedMotionSafe } from "@/lib/hooks/use-reduced-motion-safe";
 import { cn } from "@/lib/utils";
 import { Confetti } from "./confetti";
 import { CriteriaRadar } from "./criteria-radar";
@@ -39,7 +40,7 @@ interface Props {
 }
 
 function useCountUp(target: number) {
-  const reduce = useReducedMotion();
+  const reduce = useReducedMotionSafe();
   const [n, setN] = useState(reduce ? target : 0);
   useEffect(() => {
     if (reduce) return setN(target);

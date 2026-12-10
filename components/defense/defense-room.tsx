@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowLeft,
   ChevronDown,
@@ -27,6 +27,7 @@ import { INTERRUPT_AFTER_SECONDS, STRICTNESS_LABEL, type Strictness } from "@/li
 import type { Panelist, PanelistId } from "@/lib/panel/panelists";
 import { speak, stopSpeaking } from "@/lib/voice/tts";
 import { useRecognition } from "@/lib/voice/use-recognition";
+import { useReducedMotionSafe } from "@/lib/hooks/use-reduced-motion-safe";
 import { cn } from "@/lib/utils";
 import { fmtClock, readEvents, useDefense, type UITurn } from "./store";
 
@@ -65,7 +66,7 @@ const ENCOURAGE = [
 export function DefenseRoom(props: Props) {
   const { panel, driver, totalTurns } = props;
   const s = useDefense();
-  const reduce = useReducedMotion();
+  const reduce = useReducedMotionSafe();
   const [voice, setVoice] = useState(props.voiceOn);
   const [draft, setDraft] = useState("");
   const [note, setNote] = useState<string | null>(null);

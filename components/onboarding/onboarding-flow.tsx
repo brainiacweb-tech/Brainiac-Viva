@@ -1,6 +1,6 @@
 "use client";
 import { useActionState, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, BookOpenCheck, GraduationCap, Loader2, MessagesSquare, Presentation, School } from "lucide-react";
 import { completeOnboarding, type OnboardingState } from "@/app/onboarding/actions";
 import { Logo } from "@/components/brand/logo";
@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { DEFAULT_PANEL } from "@/lib/panel/panelists";
 import type { Institution } from "@/lib/types/db";
+import { useReducedMotionSafe } from "@/lib/hooks/use-reduced-motion-safe";
 import { cn } from "@/lib/utils";
 
 type Role = "student" | "lecturer";
@@ -20,7 +21,7 @@ export function OnboardingFlow({ name, institutions, next }: { name: string; ava
   const [role, setRole] = useState<Role | null>(null);
   const [institutionId, setInstitutionId] = useState("");
   const [state, formAction, pending] = useActionState<OnboardingState, FormData>(completeOnboarding, undefined);
-  const reduce = useReducedMotion();
+  const reduce = useReducedMotionSafe();
 
   const slide = reduce
     ? {}
@@ -41,7 +42,7 @@ export function OnboardingFlow({ name, institutions, next }: { name: string; ava
         <form action={formAction} className="flex flex-1 flex-col pt-10">
           <input type="hidden" name="role" value={role ?? ""} />
           <input type="hidden" name="next" value={next} />
-          <AnimatePresence mode="wait">
+          <AnimatePresence mode="wait" initial={false}>
             {step === 0 && (
               <motion.section key="s0" {...slide} className="flex flex-1 flex-col">
                 <div className="flex -space-x-3" aria-hidden>
