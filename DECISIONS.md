@@ -30,3 +30,18 @@ Defaults chosen while building, so they can be revisited.
 - **`projects.owner_id` is locked** after insert by a trigger, so a group member can't take over a project.
 - **Publishable key (`sb_publishable_…`)** used as `NEXT_PUBLIC_SUPABASE_ANON_KEY` instead of the legacy JWT anon key.
 - **Verified with SQL tests (rolled back):** a second student sees 0 of another student's projects/documents/sessions and updates 0 rows; the owner sees theirs; profile and owner-membership triggers fire; self-promotion to admin/Pro is blocked and choosing "lecturer" forces `pending`.
+
+## M2 to M8
+
+- **Grade scale:** A 70+, B 60-69, C 50-59, D 40-49, F below 40, the common Ghanaian university scale. Computed in code from the model's score, never by the model.
+- **Readiness meter:** 60% recent verdict scores (newest weighted 3/2/1, and capped until 3 sessions so one lucky run can't read as "ready"), 25% coverage of the 6 question areas (an area counts once answered at 6/10 or better), 15% fix list done. Weights renormalise when there is no fix list yet.
+- **Scores are server-written only.** Students can read their verdicts and turn scores but cannot insert or edit them; the verdict route writes with the service role after the model call. Students can only write a turn's answer columns.
+- **Free tier:** 1 full mock defense with verdict, plus all coaching. `profiles.is_pro` unlocks unlimited sessions and 4x daily caps. Payments are a marked stub in `lib/billing.ts` (Paystack would fit Ghana best).
+- **Daily AI caps per user** live in `lib/limits.ts`; per-minute rate limits are in memory per server instance, which is enough at this scale and needs no extra service.
+- **Guest demo:** 5 panel turns, 3 starts per IP per day, nothing saved, a cookie stops a second verdict. The demo project is read with the service role and is the only project a guest can touch.
+- **"Who answers what"** is a deterministic greedy assignment from each member's latest verdict criteria, capped so nobody owns more than their share. No AI call, so it's instant and free; members can override it.
+- **Group invites are links, not emails.** The app sends no email; students share the link on WhatsApp, which is how groups actually talk.
+- **Room consent:** joining a room shares scores by default (the student can switch it off on the spot), transcripts are off by default. Lecturers never see documents. `room_members` rows can only be created through `join_room`, and students can only change the two consent columns.
+- **Live Grading** only works for projects linked to the lecturer's room (checked in the action, the API and the RLS policy). The AI reads the documents on the server; the lecturer sees the analysis summary, questions and a draft, never the files. The UI says the lecturer makes the final decision, and the draft must be saved explicitly as their grade.
+- **Account deletion** removes storage files and projects the user owns (for the whole group), then the auth user; everything else cascades. Export is a single JSON download.
+- **E2E covers the guest demo,** because the signed-in flow needs a real Google account. The upload, coach and signed-in defense paths were checked by hand and by scripts against the live database.

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Sora } from "next/font/google";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { ServiceWorker } from "@/components/providers/service-worker";
+import { PwaBanners } from "@/components/pwa/pwa-banners";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -42,6 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ThemeProvider>
           {children}
           <ServiceWorker />
+          <PwaBanners />
         </ThemeProvider>
       </body>
     </html>

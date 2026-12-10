@@ -123,14 +123,61 @@ scripts/              promote-user, icon generation
 | Milestone | Scope | Status |
 | --- | --- | --- |
 | M1 | Foundation: design system, landing, Google auth, onboarding, PWA shell, schema + RLS | Done |
-| M2 | Projects & documents: CRUD, upload, parsing (PDF/DOCX/PPTX), Project Analysis | Planned |
-| M3 | Mock Defense: setup, Defense Room UI, streaming panel engine, voice, transcripts, guest demo | Planned |
-| M4 | Verdict & Progress: grading, radar, share card, progress, retry weak spots | Planned |
-| M5 | Coach Me | Planned |
-| M6 | Group Mode | Planned |
-| M7 | Lecturer Portal | Planned |
-| M8 | Polish & ship: caps, admin, a11y pass, E2E, deploy | Planned |
+| M2 | Projects & documents: CRUD, upload, parsing (PDF/DOCX/PPTX), Project Analysis | Done |
+| M3 | Mock Defense: setup, Defense Room UI, streaming panel engine, voice, transcripts, guest demo | Done |
+| M4 | Verdict & Progress: grading, radar, share card, progress, retry weak spots | Done |
+| M5 | Coach Me | Done |
+| M6 | Group Mode | Done |
+| M7 | Lecturer Portal | Done |
+| M8 | Polish & ship: caps, admin, a11y pass, E2E, deploy | Done |
 
 ## How the AI engines work
 
-_Filled in from M2 onward._ Models: `claude-sonnet-5-5` for panel turns and coaching, `claude-opus-5-5` for Project Analysis and the verdict. The project context block is prompt-cached because it is re-sent every panel turn.
+All prompts live in `lib/ai/prompts/`, one versioned file per engine. Every call goes through `lib/ai/client.ts`, which validates the reply with Zod (retrying once on invalid JSON), logs tokens to `usage_log`, and switches to deterministic mocks when `AI_MOCK=1`.
+
+| Engine | Model | What it does |
+| --- | --- | --- |
+| Project Analysis (`analysis.ts`) | Opus 5.5 | 5-line summary, problem, objectives, methodology, findings, weaknesses, discipline |
+| Coach Me (`coach.ts`, `slideReview.ts`, `pitchFeedback.ts`) | Sonnet 5.5 | Pitches, slide plan, 15-25 likely questions with grounded model answers, fix list, glossary, slide and pitch feedback |
+| Panel (`panel.ts`) | Sonnet 5.5, streamed | One question per turn from the right panelist, max 2 follow-ups per topic, mixes in the lecturer's question bank |
+| Verdict (`verdict.ts`) | Opus 5.5 | Score /100, grade, 6 criteria, strengths, weaknesses, 3 killer questions, per-answer scores and better answers |
+| Live Grading (`liveGrading.ts`) | Sonnet for questions, Opus for the draft | Questions for the real defense; a draft rubric grade from the lecturer's notes, which the lecturer edits |
+
+**Grounding:** every prompt tells the model to use only the student's documents for facts about the project and to say when something is missing. The coach never writes chapters.
+
+**Prompt caching:** the project context block (analysis plus chapter text) is the second system block and is cached, so each panel turn re-reads it at a tenth of the input price. Very long theses fall back to the chapter index plus the chapters most relevant to the turn.
+
+### Cost per session
+
+Measured from `usage_log` on the demo project (about 5k tokens of documents), then scaled to a typical 40k-token thesis:
+
+| Step | Demo project | Typical thesis |
+| --- | --- | --- |
+| Project Analysis (once per project) | about $0.10 | about $0.30 |
+| Full mock defense, 10 panel turns | about $0.03 | about $0.07 |
+| Verdict | about $0.09 | about $0.25 |
+| **One full defense with verdict** | **about $0.12** | **about $0.32** |
+| Each Coach Me section | about $0.05 | about $0.08 |
+
+Daily caps per user (in `lib/limits.ts`) and per-IP limits on the guest demo keep a bad day bounded. The admin page shows real cost by feature.
+
+## Testing
+
+```powershell
+npm test
+```
+Unit tests (Vitest) cover grading, readiness, weighted rubric totals, "who answers what", speech metrics, the streaming JSON reader, panel rotation and document text splitting.
+
+```powershell
+npm run test:e2e
+```
+The Playwright test runs the guest demo end to end (landing, demo project, mock defense, verdict) against a dev server with `AI_MOCK=1`, so it makes no paid calls. It uses your installed Chrome. Stop any other dev server first.
+
+## Deploy to Vercel
+
+1. Import the GitHub repo in Vercel (framework: Next.js).
+2. Add the five variables from `.env.example`, with `NEXT_PUBLIC_APP_URL` set to the Vercel URL.
+3. In Supabase, Authentication, URL Configuration: set Site URL to the Vercel URL and add `https://<vercel-url>/auth/callback` to the redirect URLs.
+4. Seed the demo once: `npm run seed:demo`.
+
+`vercel.json` pins functions to Dublin (`dub1`), next to the Supabase project in eu-west-1.

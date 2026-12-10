@@ -33,7 +33,7 @@ export function Logo({ className, href = "/" }: { className?: string; href?: str
   return (
     <Link href={href} className={cn("inline-flex items-center gap-2.5 rounded-lg", className)} aria-label="Brainiac Viva home">
       <LogoMark className="size-9" />
-      <span className="font-display text-[1.05rem] font-semibold tracking-tight">
+      <span className="whitespace-nowrap font-display text-[1.05rem] font-semibold tracking-tight">
         Brainiac <span className="text-primary">Viva</span>
       </span>
     </Link>

@@ -15,7 +15,7 @@ export function SiteHeader() {
             ["#lecturers", "Lecturers"],
             ["#faq", "FAQ"],
           ].map(([href, label]) => (
-            <a key={href} href={href} className="rounded-md px-3 py-2 text-muted-foreground transition hover:text-foreground">
+            <a key={href} href={href} className="whitespace-nowrap rounded-md px-3 py-2 text-muted-foreground transition hover:text-foreground">
               {label}
             </a>
           ))}
