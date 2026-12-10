@@ -4,6 +4,7 @@ import { Gavel, Info, LogIn } from "lucide-react";
 import { PanelistAvatar } from "@/components/panel/panelist-avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { HdVoicesCard } from "@/components/settings/hd-voices-card";
 import { loadDemoProject } from "@/lib/data/demo";
 import { getSettings } from "@/lib/settings";
 import { DEFAULT_PANEL } from "@/lib/panel/panelists";
@@ -53,6 +54,10 @@ export default async function DemoPage() {
               </div>
             </div>
           ))}
+        </div>
+
+        <div className="mt-6">
+          <HdVoicesCard compact />
         </div>
 
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">

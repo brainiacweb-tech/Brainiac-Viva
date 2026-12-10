@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Crown, LogOut, Settings as SettingsIcon } from "lucide-react";
 import { AccountData } from "@/components/settings/account-data";
 import { PRO_FEATURES, PRO_PRICE_LABEL } from "@/lib/billing";
+import { HdVoicesCard } from "@/components/settings/hd-voices-card";
 import { SettingsForm } from "@/components/settings/settings-form";
 import { PageHeader } from "@/components/shell/page-header";
 import { Button } from "@/components/ui/button";
@@ -16,6 +17,7 @@ export default async function SettingsPage() {
       <PageHeader icon={SettingsIcon} title="Settings" description={profile.email ?? undefined} />
       <div className="max-w-2xl space-y-8">
         <SettingsForm voice={profile.settings?.voice ?? true} />
+        <HdVoicesCard />
 
         <section className="rounded-xl border bg-card p-5">
           <h2 className="flex items-center gap-2 font-medium">

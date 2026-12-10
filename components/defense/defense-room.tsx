@@ -25,6 +25,8 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { INTERRUPT_AFTER_SECONDS, STRICTNESS_LABEL, type Strictness } from "@/lib/panel/config";
 import type { Panelist, PanelistId } from "@/lib/panel/panelists";
+import { hdEnabled } from "@/lib/voice/hd-voices";
+import { loadHd } from "@/lib/voice/kokoro-client";
 import { speak, stopSpeaking } from "@/lib/voice/tts";
 import { useRecognition } from "@/lib/voice/use-recognition";
 import { useReducedMotionSafe } from "@/lib/hooks/use-reduced-motion-safe";
@@ -82,6 +84,11 @@ export function DefenseRoom(props: Props) {
   const open = current && current.answer === null && !current.skipped ? current : null;
   const asked = s.turns.length;
   const liveSpeaker = s.live?.speaker ?? (s.status === "speaking" || s.status === "answering" ? current?.speaker : undefined);
+
+  // Load the HD voice model as the room opens, so the first question doesn't wait for it.
+  useEffect(() => {
+    if (voice && hdEnabled()) loadHd().catch(() => {});
+  }, [voice]);
 
   // Speech-to-text writes into the answer box.
   useEffect(() => {

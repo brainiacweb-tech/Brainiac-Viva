@@ -53,3 +53,9 @@ Defaults chosen while building, so they can be revisited.
 - Every admin action is written to `admin_audit` by the server. Admins can read the log; nobody can edit it from the app.
 - Admin pages show counts, scores and setup choices only. Project titles, documents and transcripts are never shown to admins.
 - Admin accounts can't be changed or deleted from the dashboard, to stop accidental lock-outs.
+
+## Panel voices (Dec 2026)
+- Default: the browser's own voices, now ranked so each judge gets the most natural voice installed (Edge "Natural", Google, Apple "Enhanced"), matched to the judge's gender, never pitch-shifted, spoken sentence by sentence.
+- Optional "HD voices": Kokoro-82M (Apache-2.0), run on the device with kokoro-js in a Web Worker. About 92 MB (q8), downloaded once per device on the user's choice and kept in the browser cache. Free, no API key, and no text leaves the device.
+- The site is cross-origin isolated (COOP same-origin + COEP credentialless) so the model can use several CPU cores. "credentialless" keeps third-party images such as Google profile photos loading.
+- If an HD voice hasn't started within 12 s (slow phone), that question falls back to the device voice. Captions are always on screen.

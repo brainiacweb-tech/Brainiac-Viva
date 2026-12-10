@@ -17,6 +17,10 @@ const nextConfig: NextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(self), geolocation=()" },
+          // Cross-origin isolation lets the on-device voice model (Kokoro) use several CPU cores instead of one.
+          // "credentialless" still loads third-party images such as Google profile photos.
+          { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+          { key: "Cross-Origin-Embedder-Policy", value: "credentialless" },
         ],
       },
       {
