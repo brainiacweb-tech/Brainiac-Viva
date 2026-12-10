@@ -2,7 +2,7 @@
 -- RLS is enabled on EVERY table. Helper functions are SECURITY DEFINER with a fixed search_path
 -- so policies can check membership without recursive RLS evaluation.
 
-create extension if not exists "pgcrypto";
+-- gen_random_uuid() is built into Postgres 13+, so no extension is needed.
 
 -- ───────────────────────── Enums ─────────────────────────
 create type public.user_role as enum ('student', 'lecturer', 'admin');
@@ -66,7 +66,7 @@ create table public.project_invites (
   id uuid primary key default gen_random_uuid(),
   project_id uuid not null references public.projects (id) on delete cascade,
   email text,
-  token text not null unique default encode(gen_random_bytes(18), 'hex'),
+  token text not null unique default replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''),
   created_by uuid not null references public.profiles (id) on delete cascade,
   accepted_by uuid references public.profiles (id) on delete set null,
   expires_at timestamptz not null default now() + interval '14 days',

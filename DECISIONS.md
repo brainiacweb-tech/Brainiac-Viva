@@ -20,3 +20,13 @@ Defaults chosen while building, so they can be revisited.
 - **Storage path convention:** `documents/{project_id}/{uuid}.{ext}`; storage RLS checks project membership from the first folder.
 - **PWA without a plugin:** `app/manifest.ts` plus a hand-written `public/sw.js` that only caches static assets and an offline page. It never caches API, auth or document responses. Registered in production only.
 - **Security headers** set in `next.config.ts`; microphone allowed for self (voice answers), camera and geolocation denied.
+
+## Supabase project setup (BRAINIAC VIVA, eu-west-1)
+
+- **Migrations applied:** `init`, `harden_functions`, `api_grants`, `rls_perf` (files in `supabase/migrations/`), then `seed.sql`.
+- **Policy helpers live in a `private` schema** that the Data API doesn't expose, so `is_admin()` etc. can't be called over `/rest/v1/rpc`. Policies bind to functions by OID, so moving them kept every policy working. Trigger functions have no API execute grant at all. Only `join_room` and `accept_project_invite` are callable, and only when signed in (the two remaining advisor warnings are intentional).
+- **Explicit table grants:** this project doesn't auto-grant new tables to API roles. `authenticated` gets table privileges and RLS decides rows; `anon` gets none; `usage_log` is server-write only.
+- **`auth.uid()` wrapped as `(select auth.uid())`** in policies so it's evaluated once per query, plus indexes on all foreign keys.
+- **`projects.owner_id` is locked** after insert by a trigger, so a group member can't take over a project.
+- **Publishable key (`sb_publishable_…`)** used as `NEXT_PUBLIC_SUPABASE_ANON_KEY` instead of the legacy JWT anon key.
+- **Verified with SQL tests (rolled back):** a second student sees 0 of another student's projects/documents/sessions and updates 0 rows; the owner sees theirs; profile and owner-membership triggers fire; self-promotion to admin/Pro is blocked and choosing "lecturer" forces `pending`.
