@@ -123,7 +123,7 @@ function PitchSection({ projectId, p }: { projectId: string; p: Pitch }) {
         ] as const
       ).map(([k, label, text]) => (
         <Card key={k}>
-          <CardContent className="space-y-3 pt-5">
+          <CardContent className="space-y-3 pt-5 sm:pt-6">
             <p className="flex items-center gap-1.5 text-small font-semibold">
               <Clock className="size-4 text-primary" aria-hidden /> {label}
             </p>
@@ -133,7 +133,7 @@ function PitchSection({ projectId, p }: { projectId: string; p: Pitch }) {
         </Card>
       ))}
       <Card className="lg:col-span-2">
-        <CardContent className="pt-5">
+        <CardContent className="space-y-1 p-5 sm:p-5">
           <p className="text-small font-semibold">Points you must land</p>
           <ul className="mt-2 flex flex-wrap gap-2">
             {p.key_points.map((k, i) => (
@@ -163,7 +163,7 @@ function SlidesSection({ s }: { s: SlidePlan }) {
           return (
             <li key={i}>
               <Card>
-                <CardContent className="grid gap-4 pt-5 md:grid-cols-[220px_1fr]">
+                <CardContent className="grid gap-4 pt-5 sm:pt-6 md:grid-cols-[220px_1fr]">
                   <div>
                     <p className="text-xs text-muted-foreground">
                       Slide {i + 1} · {Math.floor(at / 60)}:{String(at % 60).padStart(2, "0")} · {sl.seconds}s
@@ -313,7 +313,7 @@ function SlideReviewSection({ r }: { r: SlideReview }) {
   return (
     <div className="space-y-3">
       <Card>
-        <CardContent className="pt-5">
+        <CardContent className="space-y-1 p-5 sm:p-5">
           <p>{r.overall}</p>
           <p className="mt-2 text-small text-muted-foreground">
             {toFix} of {r.slides.length} slides need work.

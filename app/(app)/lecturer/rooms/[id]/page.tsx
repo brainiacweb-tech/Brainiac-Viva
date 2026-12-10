@@ -31,13 +31,13 @@ export default async function RoomPage({ params }: { params: Promise<{ id: strin
       <PageHeader icon={School} title={room.name} description="Scores appear only for students who chose to share them. You never see their documents." />
       <div className="mb-6 grid gap-3 sm:grid-cols-3">
         <Card>
-          <CardContent className="pt-5">
+          <CardContent className="space-y-1 p-5 sm:p-5">
             <p className="text-xs text-muted-foreground">Join code</p>
             <CopyCode code={room.join_code} />
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="pt-5">
+          <CardContent className="space-y-1 p-5 sm:p-5">
             <p className="text-xs text-muted-foreground">Students</p>
             <p className="font-display text-title font-semibold">
               {rows.length} <span className="text-small font-normal text-muted-foreground">({sharing.length} sharing)</span>
@@ -45,7 +45,7 @@ export default async function RoomPage({ params }: { params: Promise<{ id: strin
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="pt-5">
+          <CardContent className="space-y-1 p-5 sm:p-5">
             <p className="text-xs text-muted-foreground">Average readiness (sharing)</p>
             <p className="font-display text-title font-semibold">{avg === null ? "–" : `${avg}%`}</p>
           </CardContent>

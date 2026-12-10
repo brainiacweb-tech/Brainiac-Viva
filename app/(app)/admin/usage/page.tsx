@@ -67,7 +67,7 @@ const k = (n: number) => (n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1)}M` : `$
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <Card>
-      <CardContent className="pt-5">
+      <CardContent className="space-y-1 p-5 sm:p-5">
         <p className="text-xs text-muted-foreground">{label}</p>
         <p className="font-display text-body font-semibold tabular-nums sm:text-title">{value}</p>
       </CardContent>

@@ -149,7 +149,7 @@ export default async function AdminOverviewPage() {
 function Stat({ icon: Icon, label, value, hint, highlight }: { icon: typeof Users; label: string; value: number | string; hint?: string; highlight?: boolean }) {
   return (
     <Card className={highlight ? "border-accent/60" : undefined}>
-      <CardContent className="pt-5">
+      <CardContent className="space-y-1 p-5 sm:p-5">
         <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <Icon className="size-3.5" aria-hidden /> {label}
         </p>
