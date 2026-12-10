@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     "Prepare for your final-year project defense against a panel of AI lecturers. Coaching, mock vivas with voice, and an honest verdict. A BrainiacTech Hub product.",
   applicationName: "Brainiac Viva",
   appleWebApp: { capable: true, title: "Viva", statusBarStyle: "default" },
-  icons: { icon: "/icons/icon.svg", apple: "/icons/icon-192.png" },
+  icons: { icon: "/icons/icon.svg", apple: "/icons/apple-touch-icon.png" },
   openGraph: {
     title: "Brainiac Viva",
     description: "Rehearse your defense before the panel does.",
