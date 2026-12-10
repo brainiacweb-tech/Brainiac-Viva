@@ -15,12 +15,28 @@ export const metadata: Metadata = {
     "Prepare for your final-year project defense against a panel of AI lecturers. Coaching, mock vivas with voice, and an honest verdict. A BrainiacTech Hub product.",
   applicationName: "Brainiac Viva",
   appleWebApp: { capable: true, title: "Viva", statusBarStyle: "default" },
-  icons: { icon: "/icons/icon.svg", apple: "/icons/apple-touch-icon.png" },
+  // app/favicon.ico is added automatically by Next.js.
+  icons: {
+    icon: [
+      { url: "/icons/icon.svg", type: "image/svg+xml" },
+      { url: "/icons/icon-32.png", sizes: "32x32", type: "image/png" },
+    ],
+    apple: "/icons/apple-touch-icon.png",
+  },
+  // Link previews on WhatsApp, X, LinkedIn, Facebook, Telegram and Slack. Pages without their own image inherit this one.
   openGraph: {
-    title: "Brainiac Viva",
-    description: "Rehearse your defense before the panel does.",
+    title: "Brainiac Viva — Rehearse your defense before the panel does",
+    description: "Face a panel of AI lecturers, get coached on your own project, and get an honest verdict before your real defense.",
     siteName: "Brainiac Viva",
+    locale: "en_GH",
     type: "website",
+    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Brainiac Viva: rehearse your defense before the panel does" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Brainiac Viva — Rehearse your defense before the panel does",
+    description: "Face a panel of AI lecturers, get coached on your own project, and get an honest verdict before your real defense.",
+    images: ["/og-image.png"],
   },
 };
 
