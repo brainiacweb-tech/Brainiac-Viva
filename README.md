@@ -17,12 +17,13 @@
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?logo=tailwindcss&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres_%2B_RLS-3ECF8E?logo=supabase&logoColor=white)
 ![Claude](https://img.shields.io/badge/AI-Claude_Opus_%26_Sonnet_5.5-D97757?logo=anthropic&logoColor=white)
+![Built with Claude Code](https://img.shields.io/badge/built_with-Claude_Code-D97757?logo=anthropic&logoColor=white)
 <br>
 ![PWA](https://img.shields.io/badge/PWA-installable-6E1630)
 ![Mobile first](https://img.shields.io/badge/mobile--first-360px_up-6E1630)
 ![Row Level Security](https://img.shields.io/badge/RLS-every_table-3ECF8E)
 [![CI](https://github.com/brainiacweb-tech/Brainiac-Viva/actions/workflows/ci.yml/badge.svg)](https://github.com/brainiacweb-tech/Brainiac-Viva/actions/workflows/ci.yml)
-![Tests](https://img.shields.io/badge/tests-21_unit_%2B_E2E-2E7D32)
+![Tests](https://img.shields.io/badge/tests-25_unit_%2B_E2E-2E7D32)
 ![Voices](https://img.shields.io/badge/HD_voices-free_%26_on--device-F2A900)
 [![License: MIT](https://img.shields.io/badge/license-MIT-6E1630)](LICENSE)
 
@@ -30,6 +31,7 @@
 **[Demo](https://brainiac-viva.vercel.app/demo)** ·
 **[User guide](https://brainiac-viva.vercel.app/guide)** ·
 **[How it works](#how-it-works)** ·
+**[Built with Claude](#built-with-claude)** ·
 **[Architecture](#architecture)** ·
 **[Run it locally](#run-it-locally)** ·
 **[Security](#security-and-privacy)**
@@ -59,6 +61,7 @@
   - [For lecturers and supervisors](#for-lecturers-and-supervisors)
   - [For admins](#for-admins)
 - [How it works](#how-it-works)
+- [Built with Claude](#built-with-claude)
 - [Architecture](#architecture)
 - [The AI engines](#the-ai-engines)
 - [Cost per session](#cost-per-session)
@@ -149,7 +152,8 @@ never see them. Share cards show only the score, never the project.
 
 | Feature | Details |
 |---|---|
-| **My Project** | Title, programme, level (BSc, HND, MSc, MPhil), defense date and group members. Upload chapters and slides as PDF, Word or PowerPoint (up to 25 MB each). |
+| **Upload-first setup** | Drop in the thesis (PDF or Word). Claude reads the title page and abstract, fills in the title, programme, level and abstract (copied word for word, never written), the student checks them, and the analysis starts on its own. |
+| **My Project** | Title, programme, level (BSc, HND, MSc, MPhil), defense date and group members. Upload more chapters and slides as PDF, Word or PowerPoint (up to 25 MB each). |
 | **Project Analysis** | A five-line summary, research problem, objectives, methodology, findings and detected weaknesses. Adapts to the discipline: system build, survey, qualitative, engineering, health and more. |
 | **Coach Me** | Pitches with "Practice saying it" (pace and filler-word feedback), a timed slide plan with speaker script, a grouped question bank with grounded model answers and page references, a fix-before-defense checklist, per-slide review and a glossary drill. |
 | **Mock Defense** | Gentle, Standard or Hard Prof. Quick (5), Full (10) or Marathon (15) questions. Type or voice. Optional 3-minute presentation first. Streaming questions, per-answer timer, Repeat, I don't know, Pause, End and get verdict. Hard Prof may interrupt. |
@@ -222,6 +226,38 @@ sequenceDiagram
 
 The panel follows strict rules: one question at a time, panelists take turns, at most two follow-ups per topic,
 under 60 words, polite but sharp, and **never an invented fact about the project**.
+
+---
+
+## Built with Claude
+
+### Claude Code built it
+
+The whole app, from the first migration to production hardening, was built with **Claude Code**: the Next.js app, the
+Postgres schema and its Row Level Security policies, the AI engines and their prompts, the tests and CI.
+
+Claude Code also tested it like a user would. Through the **Supabase** and **Vercel** connectors and **Claude in Chrome**,
+it ran real flows on the live site and read the database and logs to find what was wrong. Two examples:
+
+- A student signing in for a second time was sent back to onboarding. The database showed the account had never been
+  marked as onboarded, which traced back to a save that failed silently. Fixed, then confirmed by signing in on the live site.
+- The first upload of a real thesis failed with "Something went wrong". Better logging showed a Row Level Security
+  policy that rejected every new project. The fix was proven in a rolled-back transaction before it touched production.
+
+### The Claude API runs it
+
+| What | How Claude is used |
+|---|---|
+| **The panel** | Sonnet 5.5, **streamed**, so each question appears word by word and can be spoken as it arrives |
+| **Analysis and verdicts** | Opus 5.5 for the judgments that need depth: weaknesses, scores, the questions that would sink you |
+| **Reading the thesis** | Sonnet 5.5 pulls the title, programme, level and abstract from the front matter, copying rather than writing |
+| **Structured outputs** | Every reply is a typed object (`messages.parse` with Zod schemas), so the app never parses free text |
+| **Prompt caching** | The project's documents are a cached block, so every panel turn re-reads them at a fraction of the price |
+| **Effort control** | Low effort for fast panel turns and thesis extraction, medium for analysis, coaching and verdicts |
+| **Grounding and integrity** | Shared rules in every prompt: facts come only from the student's documents, and the coach explains work, never writes it |
+
+Every call is logged with its tokens and cost, capped per student per day, and can be switched off from the admin
+platform without a redeploy.
 
 ---
 
@@ -363,7 +399,8 @@ erDiagram
     profiles ||--o{ usage_log : generates
 ```
 
-Plus `project_invites`, `app_settings`, `announcements` and an append-only `admin_audit` table for the admin platform.
+Plus `project_invites`, `app_settings`, `announcements` and an append-only `admin_audit` table for the admin platform,
+and `error_log` and `demo_usage` for monitoring and the guest demo limits.
 Every table has Row Level Security.
 
 ---
@@ -375,7 +412,9 @@ Every table has Row Level Security.
 - **Roles are enforced by the database.** Users can't make themselves admin, Pro or an approved lecturer, and suspended users can't lift their own suspension.
 - **Private storage.** Documents sit in a private bucket and are served through short-lived signed URLs.
 - **Input checks.** Every request is validated with Zod. Uploads are checked for type and size (25 MB). Parsed text is stripped of scripts.
-- **Rate limits.** Daily caps per user and per-IP limits on AI routes and the admin sign-in.
+- **Rate limits.** Daily caps per user, burst limits on AI routes and the admin sign-in, and guest demo limits per network and overall, counted in the database so they hold across servers.
+- **Browser hardening.** A Content-Security-Policy, HSTS, no framing, nosniff and a strict referrer policy.
+- **Monitoring.** Unexpected server and browser errors are recorded (never with project content) and shown on the admin System page; `/api/health` serves uptime monitors. See the [operations runbook](docs/OPERATIONS.md).
 - **Consent.** Students choose whether a lecturer's room sees their scores and transcripts.
 - **No project content leaves the project.** Not in share cards, logs, analytics or the admin pages.
 - **Deletion.** Students can export their data or delete their account and every document from Settings.
@@ -458,9 +497,9 @@ Admins can also sign in at `/admin-login` with an email and password account cre
 npm test
 ```
 
-Every push runs typecheck, lint and these tests in [GitHub Actions](.github/workflows/ci.yml).
-21 Vitest unit tests cover grading, readiness, weighted rubric totals, "who answers what", speech metrics, the
-streaming JSON reader, panel rotation and document splitting.
+Every push runs typecheck, lint, these tests and a production build in [GitHub Actions](.github/workflows/ci.yml).
+25 Vitest unit tests cover grading, readiness, weighted rubric totals, "who answers what", speech metrics, the
+streaming JSON reader, panel rotation, document splitting, thesis front-matter extraction and in-app browser detection.
 
 ```powershell
 npm run test:e2e
