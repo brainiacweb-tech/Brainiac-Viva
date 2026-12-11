@@ -24,6 +24,7 @@
 [![CI](https://github.com/brainiacweb-tech/Brainiac-Viva/actions/workflows/ci.yml/badge.svg)](https://github.com/brainiacweb-tech/Brainiac-Viva/actions/workflows/ci.yml)
 ![Tests](https://img.shields.io/badge/tests-21_unit_%2B_E2E-2E7D32)
 ![Voices](https://img.shields.io/badge/HD_voices-free_%26_on--device-F2A900)
+[![License: MIT](https://img.shields.io/badge/license-MIT-6E1630)](LICENSE)
 
 **[Live app](https://brainiac-viva.vercel.app)** ·
 **[Demo](https://brainiac-viva.vercel.app/demo)** ·
@@ -509,6 +510,6 @@ this README the same way.
 
 A **[BrainiacTech Hub](https://brainiactechhub.dev)** product
 
-<sub>No open-source licence has been chosen yet, so all rights are reserved by the author.</sub>
+<sub>Released under the <a href="LICENSE">MIT License</a>. Copyright (c) 2026 Francis Kusi.</sub>
 
 </div>
