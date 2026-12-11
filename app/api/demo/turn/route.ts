@@ -29,7 +29,7 @@ export async function POST(req: Request) {
   let parsed: z.infer<typeof Body>;
   try {
     const ip = clientIp(req.headers);
-    rateLimit(`demo-turn:${ip}`, 10);
+    rateLimit(`demo-turn:${ip}`, 40);
     parsed = Body.parse(await req.json());
     if (!(await getSettings()).demo_enabled) throw new HttpError(503, "The guest demo is paused right now. Sign in with Google to practise with your own project.");
     if (parsed.transcript.length === 0) {

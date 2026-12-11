@@ -59,7 +59,7 @@ Students see "The AI panel is busy right now". Nothing is lost: projects, docume
 
 ### Abuse of the guest demo
 
-Each network gets 3 demo starts and 3 verdicts a day, and all guests together 400 starts and 300 verdicts a day. Admin > System shows today's counts. To stop the demo entirely, turn off **Demo** in Admin > Platform.
+Each network gets 25 demo starts and 25 verdicts a day, and all guests together 400 starts and 300 verdicts a day. Admin > System shows today's counts. To stop the demo entirely, turn off **Demo** in Admin > Platform.
 
 ### A leaked secret
 

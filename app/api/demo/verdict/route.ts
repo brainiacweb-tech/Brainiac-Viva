@@ -27,7 +27,7 @@ const Turn = z.object({
 export async function POST(req: Request) {
   try {
     const ip = clientIp(req.headers);
-    rateLimit(`demo-verdict:${ip}`, 2);
+    rateLimit(`demo-verdict:${ip}`, 8);
     if (req.headers.get("cookie")?.includes("bv_demo_done=1")) {
       throw new LimitError("You've had your free demo verdict. Sign in with Google to practise with your own project.", 402);
     }

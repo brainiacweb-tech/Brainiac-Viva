@@ -4,10 +4,12 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 /** The guest demo is always a Quick defense. */
 export const DEMO_TURNS = 5;
-/** Demo defenses one network may start per day. */
-const DEMO_STARTS_PER_IP = 3;
-/** Demo verdicts one network may get per day. */
-const DEMO_VERDICTS_PER_IP = 3;
+/**
+ * Demo defenses and verdicts one network may use per day. Set high enough that a room of judges or a class on one
+ * office or campus network can all try it; the global caps below still bound the total cost.
+ */
+const DEMO_STARTS_PER_IP = 25;
+const DEMO_VERDICTS_PER_IP = 25;
 /** All networks together, per day: bounds what the public demo can cost even under abuse. */
 const DEMO_STARTS_GLOBAL = 400;
 const DEMO_VERDICTS_GLOBAL = 300;
