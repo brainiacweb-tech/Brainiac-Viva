@@ -97,7 +97,7 @@ if (!room) {
     .from("rooms")
     .insert({
       lecturer_id: lecturerId,
-      name: "DEMO: BIT 400 – 2027 Defenses",
+      name: "DEMO: BIT 400, 2027 Defenses",
       join_code: "DEMO27",
       rubric: DEFAULT_RUBRIC,
       settings: { time_limit_minutes: 15, strictness: "standard", focus_areas: ["Methodology", "Technical/System"] },

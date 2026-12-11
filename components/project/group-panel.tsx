@@ -6,7 +6,7 @@ import { Alert } from "@/components/ui/alert";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Section, SectionContent, SectionDescription, SectionHeader, SectionTitle } from "@/components/ui/section";
 import { NativeSelect } from "@/components/ui/native-select";
 import { QUESTION_AREAS } from "@/lib/ai/prompts/shared";
 import { areaStrength, suggestOwners, type MemberStats } from "@/lib/group";
@@ -66,14 +66,14 @@ export function GroupPanel({ projectId, projectTitle, me, isOwner, members, owne
   const suggestion = suggestOwners(members);
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
+    <Section>
+      <SectionHeader>
+        <SectionTitle className="flex items-center gap-2">
           <Users className="size-5 text-primary" aria-hidden /> Your group
-        </CardTitle>
-        <CardDescription>{solo ? "Defending as a group? Invite your members. Each person gets their own sessions and scores." : `Team readiness ${teamReadiness}%. Each member's scores stay their own.`}</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-5">
+        </SectionTitle>
+        <SectionDescription>{solo ? "Defending as a group? Invite your members. Each person gets their own sessions and scores." : `Team readiness ${teamReadiness}%. Each member's scores stay their own.`}</SectionDescription>
+      </SectionHeader>
+      <SectionContent className="space-y-5">
         <ul className="space-y-2">
           {members.map((m) => (
             <li key={m.user_id} className="flex items-center gap-3 rounded-xl border bg-background/60 p-3">
@@ -167,7 +167,7 @@ export function GroupPanel({ projectId, projectTitle, me, isOwner, members, owne
             <LogOut /> Leave group
           </Button>
         )}
-      </CardContent>
-    </Card>
+      </SectionContent>
+    </Section>
   );
 }

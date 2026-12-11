@@ -5,7 +5,7 @@ import { BookA, CheckCircle2, ChevronDown, Circle, Clock, Gavel, ListChecks, Mes
 import { setFixDone } from "@/app/(app)/coach/actions";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Section, SectionContent } from "@/components/ui/section";
 import type { FixList, Glossary, Pitch, QuestionBank, SlidePlan } from "@/lib/ai/prompts/coach";
 import { QUESTION_AREAS } from "@/lib/ai/prompts/shared";
 import type { SlideReview } from "@/lib/ai/prompts/slideReview";
@@ -122,18 +122,18 @@ function PitchSection({ projectId, p }: { projectId: string; p: Pitch }) {
           ["pitch_2min", "2-minute pitch", p.pitch_2min],
         ] as const
       ).map(([k, label, text]) => (
-        <Card key={k}>
-          <CardContent className="space-y-3 pt-5 sm:pt-6">
+        <Section key={k}>
+          <SectionContent className="space-y-3 pt-5 sm:pt-6">
             <p className="flex items-center gap-1.5 text-small font-semibold">
               <Clock className="size-4 text-primary" aria-hidden /> {label}
             </p>
             <p className="whitespace-pre-line leading-relaxed">{text}</p>
             <PitchPractice projectId={projectId} kind={k} />
-          </CardContent>
-        </Card>
+          </SectionContent>
+        </Section>
       ))}
-      <Card className="lg:col-span-2">
-        <CardContent className="space-y-1 p-5 sm:p-5">
+      <Section className="lg:col-span-2">
+        <SectionContent className="space-y-1 p-5 sm:p-5">
           <p className="text-small font-semibold">Points you must land</p>
           <ul className="mt-2 flex flex-wrap gap-2">
             {p.key_points.map((k, i) => (
@@ -142,8 +142,8 @@ function PitchSection({ projectId, p }: { projectId: string; p: Pitch }) {
               </li>
             ))}
           </ul>
-        </CardContent>
-      </Card>
+        </SectionContent>
+      </Section>
     </div>
   );
 }
@@ -162,8 +162,8 @@ function SlidesSection({ s }: { s: SlidePlan }) {
           elapsed += sl.seconds;
           return (
             <li key={i}>
-              <Card>
-                <CardContent className="grid gap-4 pt-5 sm:pt-6 md:grid-cols-[220px_1fr]">
+              <Section>
+                <SectionContent className="grid gap-4 pt-5 sm:pt-6 md:grid-cols-[220px_1fr]">
                   <div>
                     <p className="text-xs text-muted-foreground">
                       Slide {i + 1} · {Math.floor(at / 60)}:{String(at % 60).padStart(2, "0")} · {sl.seconds}s
@@ -179,8 +179,8 @@ function SlidesSection({ s }: { s: SlidePlan }) {
                     <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Say</p>
                     <p className="mt-1 text-small leading-relaxed">{sl.say}</p>
                   </div>
-                </CardContent>
-              </Card>
+                </SectionContent>
+              </Section>
             </li>
           );
         })}
@@ -312,14 +312,14 @@ function SlideReviewSection({ r }: { r: SlideReview }) {
   const toFix = r.slides.filter((s) => s.status === "fix").length;
   return (
     <div className="space-y-3">
-      <Card>
-        <CardContent className="space-y-1 p-5 sm:p-5">
+      <Section>
+        <SectionContent className="space-y-1 p-5 sm:p-5">
           <p>{r.overall}</p>
           <p className="mt-2 text-small text-muted-foreground">
             {toFix} of {r.slides.length} slides need work.
           </p>
-        </CardContent>
-      </Card>
+        </SectionContent>
+      </Section>
       <ul className="grid gap-3 md:grid-cols-2">
         {r.slides.map((s) => (
           <li key={s.number} className="rounded-xl border bg-card p-3.5">

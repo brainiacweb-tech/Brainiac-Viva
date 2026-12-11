@@ -4,7 +4,7 @@ import { Loader2, LogIn, LogOut, School } from "lucide-react";
 import { joinRoom, leaveRoom, setRoomConsent } from "@/app/(app)/project/room-actions";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Section, SectionContent, SectionDescription, SectionHeader, SectionTitle } from "@/components/ui/section";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 
@@ -29,14 +29,14 @@ export function RoomsCard({ projectId, rooms, initialCode }: { projectId: string
     });
 
   return (
-    <Card id="rooms">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-body">
+    <Section id="rooms">
+      <SectionHeader>
+        <SectionTitle className="flex items-center gap-2 text-body">
           <School className="size-5 text-primary" aria-hidden /> Defense Rooms
-        </CardTitle>
-        <CardDescription>Join your lecturer&apos;s room with its code. They never see your documents, and see scores only if you share them.</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
+        </SectionTitle>
+        <SectionDescription>Join your lecturer&apos;s room with its code. They never see your documents, and see scores only if you share them.</SectionDescription>
+      </SectionHeader>
+      <SectionContent className="space-y-4">
         {rooms.map((r) => (
           <div key={r.room_id} className="space-y-2 rounded-xl border bg-background/60 p-3">
             <div className="flex items-center justify-between gap-2">
@@ -67,7 +67,7 @@ export function RoomsCard({ projectId, rooms, initialCode }: { projectId: string
           </label>
         </div>
         {error && <Alert tone="error">{error}</Alert>}
-      </CardContent>
-    </Card>
+      </SectionContent>
+    </Section>
   );
 }

@@ -5,7 +5,7 @@ import { AlertTriangle, BrainCircuit, CircleHelp, FlaskConical, ListChecks, Load
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Section, SectionContent, SectionHeader, SectionTitle } from "@/components/ui/section";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Analysis } from "@/lib/ai/prompts/analysis";
 
@@ -79,45 +79,45 @@ export function AnalysisPanel({
 
   if (running) {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
+      <Section>
+        <SectionHeader>
+          <SectionTitle className="flex items-center gap-2">
             <Loader2 className="size-5 animate-spin text-primary" aria-hidden /> Analysing your project
-          </CardTitle>
+          </SectionTitle>
           <p className="text-small text-muted-foreground" aria-live="polite">
             {WAITING[tick % WAITING.length]} This takes about a minute.
           </p>
-        </CardHeader>
-        <CardContent className="space-y-3">
+        </SectionHeader>
+        <SectionContent className="space-y-3">
           <Skeleton className="h-4 w-3/4" />
           <Skeleton className="h-4 w-2/3" />
           <Skeleton className="h-4 w-5/6" />
           <Skeleton className="h-24 w-full" />
-        </CardContent>
-      </Card>
+        </SectionContent>
+      </Section>
     );
   }
 
   if (!analysis) {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
+      <Section>
+        <SectionHeader>
+          <SectionTitle className="flex items-center gap-2">
             <BrainCircuit className="size-5 text-primary" aria-hidden /> Project Analysis
-          </CardTitle>
+          </SectionTitle>
           <p className="text-small text-muted-foreground">
             {hasDocs
               ? "Your documents are in. Run the analysis to unlock coaching and the mock defense."
               : "Upload your Chapter 1 to 3 (or the full report) to unlock the analysis."}
           </p>
-        </CardHeader>
-        <CardContent className="space-y-3">
+        </SectionHeader>
+        <SectionContent className="space-y-3">
           {error && <Alert tone="error">{error}</Alert>}
           <Button onClick={run} disabled={!hasDocs}>
             <Sparkles /> Analyse my project
           </Button>
-        </CardContent>
-      </Card>
+        </SectionContent>
+      </Section>
     );
   }
 
@@ -136,8 +136,8 @@ export function AnalysisPanel({
       {stale && <Alert>You uploaded new material since this analysis. Re-run it so coaching and the panel use everything.</Alert>}
       {error && <Alert tone="error">{error}</Alert>}
 
-      <Card>
-        <CardContent className="pt-5 sm:pt-6">
+      <Section>
+        <SectionContent>
           <ul className="space-y-1.5">
             {analysis.summary.map((line, i) => (
               <li key={i} className="flex gap-2">
@@ -146,33 +146,33 @@ export function AnalysisPanel({
               </li>
             ))}
           </ul>
-        </CardContent>
-      </Card>
+        </SectionContent>
+      </Section>
 
       <div className="grid gap-4 md:grid-cols-2">
-        <Section icon={CircleHelp} title="Research problem">
+        <Topic icon={CircleHelp} title="Research problem">
           <p>{analysis.research_problem}</p>
-        </Section>
-        <Section icon={Target} title="Objectives">
+        </Topic>
+        <Topic icon={Target} title="Objectives">
           <ol className="list-decimal space-y-1 pl-5">
             {analysis.objectives.map((o, i) => (
               <li key={i}>{o}</li>
             ))}
           </ol>
-        </Section>
-        <Section icon={FlaskConical} title="Methodology">
+        </Topic>
+        <Topic icon={FlaskConical} title="Methodology">
           <p>{analysis.methodology}</p>
-        </Section>
-        <Section icon={ListChecks} title={analysis.discipline === "system_build" ? "Key system features" : "Key findings"}>
+        </Topic>
+        <Topic icon={ListChecks} title={analysis.discipline === "system_build" ? "Key system features" : "Key findings"}>
           <ul className="list-disc space-y-1 pl-5">
             {analysis.key_findings.map((o, i) => (
               <li key={i}>{o}</li>
             ))}
           </ul>
-        </Section>
+        </Topic>
       </div>
 
-      <Section icon={AlertTriangle} title="Weak spots the panel will find">
+      <Topic icon={AlertTriangle} title="Weak spots the panel will find">
         <ul className="space-y-3">
           {analysis.weaknesses.map((w, i) => (
             <li key={i} className="rounded-lg border bg-background/50 p-3">
@@ -191,20 +191,20 @@ export function AnalysisPanel({
             </li>
           ))}
         </ul>
-      </Section>
+      </Topic>
     </div>
   );
 }
 
-function Section({ icon: Icon, title, children }: { icon: typeof Target; title: string; children: React.ReactNode }) {
+function Topic({ icon: Icon, title, children }: { icon: typeof Target; title: string; children: React.ReactNode }) {
   return (
-    <Card>
-      <CardHeader className="pb-3">
-        <CardTitle className="flex items-center gap-2 text-body">
+    <Section>
+      <SectionHeader className="pb-3">
+        <SectionTitle className="flex items-center gap-2 text-body">
           <Icon className="size-[18px] text-primary" aria-hidden /> {title}
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="text-muted-foreground">{children}</CardContent>
-    </Card>
+        </SectionTitle>
+      </SectionHeader>
+      <SectionContent className="text-muted-foreground">{children}</SectionContent>
+    </Section>
   );
 }

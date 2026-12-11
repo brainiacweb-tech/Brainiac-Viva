@@ -14,7 +14,7 @@ export function EmptyState({
   action?: { href: string; label: string };
 }) {
   return (
-    <div className="flex flex-col items-center rounded-2xl border border-dashed bg-card/50 px-6 py-14 text-center">
+    <div className="flex flex-col items-center border-t px-6 py-14 text-center">
       <span className="grid size-14 place-items-center rounded-2xl bg-primary/10 text-primary">
         <Icon className="size-7" aria-hidden />
       </span>

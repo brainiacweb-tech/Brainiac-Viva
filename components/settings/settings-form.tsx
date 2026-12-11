@@ -14,8 +14,8 @@ export function SettingsForm({ voice: initialVoice }: { voice: boolean }) {
   useEffect(() => setMounted(true), []);
 
   return (
-    <div className="divide-y rounded-xl border bg-card">
-      <div className="flex items-center justify-between gap-4 p-5">
+    <div className="divide-y border-y">
+      <div className="flex items-center justify-between gap-4 py-5">
         <div>
           <p id="voice-label" className="font-medium">Panel voices</p>
           <p className="text-small text-muted-foreground">Panelists read questions aloud. Captions are always shown.</p>
@@ -32,7 +32,7 @@ export function SettingsForm({ voice: initialVoice }: { voice: boolean }) {
           }}
         />
       </div>
-      <fieldset className="p-5">
+      <fieldset className="py-5">
         <legend className="font-medium">Theme</legend>
         <div className="mt-3 grid grid-cols-3 gap-2">
           {(

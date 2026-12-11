@@ -6,7 +6,7 @@ import { ScoreCharts } from "@/components/progress/score-charts";
 import { EmptyState } from "@/components/shell/empty-state";
 import { PageHeader } from "@/components/shell/page-header";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Section, SectionContent, SectionDescription, SectionHeader, SectionTitle } from "@/components/ui/section";
 import { requireProfile } from "@/lib/auth";
 import { loadProgress } from "@/lib/data/progress";
 import { getCurrentProject } from "@/lib/data/projects";
@@ -48,19 +48,19 @@ export default async function ProgressPage() {
     <>
       <PageHeader icon={LineChart} title="Progress" description={current.title} />
       <div className="grid gap-5 lg:grid-cols-[1fr_300px]">
-        <Card>
-          <CardHeader>
-            <CardTitle>Scores over time</CardTitle>
-            <CardDescription>{p.points.length ? `${p.points.length} graded session${p.points.length === 1 ? "" : "s"}` : "Finish a session to see your first score."}</CardDescription>
-          </CardHeader>
-          <CardContent>{p.points.length ? <ScoreCharts points={p.points} /> : null}</CardContent>
-        </Card>
-        <Card className="flex flex-col items-center">
-          <CardHeader className="w-full">
-            <CardTitle>Readiness</CardTitle>
-            <CardDescription>Recent scores, question-area coverage and fixes done.</CardDescription>
-          </CardHeader>
-          <CardContent className="flex w-full flex-col items-center gap-4">
+        <Section>
+          <SectionHeader>
+            <SectionTitle>Scores over time</SectionTitle>
+            <SectionDescription>{p.points.length ? `${p.points.length} graded session${p.points.length === 1 ? "" : "s"}` : "Finish a session to see your first score."}</SectionDescription>
+          </SectionHeader>
+          <SectionContent>{p.points.length ? <ScoreCharts points={p.points} /> : null}</SectionContent>
+        </Section>
+        <Section className="flex flex-col items-center">
+          <SectionHeader className="w-full">
+            <SectionTitle>Readiness</SectionTitle>
+            <SectionDescription>Recent scores, question-area coverage and fixes done.</SectionDescription>
+          </SectionHeader>
+          <SectionContent className="flex w-full flex-col items-center gap-4">
             <ReadinessMeter value={p.readiness} size="lg" />
             <dl className="grid w-full grid-cols-2 gap-2 text-center text-small">
               <div className="rounded-lg bg-secondary/60 p-2">
@@ -79,16 +79,16 @@ export default async function ProgressPage() {
                 <Crosshair /> Retry weak spots
               </Link>
             </Button>
-          </CardContent>
-        </Card>
+          </SectionContent>
+        </Section>
       </div>
 
-      <Card className="mt-5">
-        <CardHeader>
-          <CardTitle>Sessions</CardTitle>
-          <CardDescription>Open one to replay the transcript, scores and better answers.</CardDescription>
-        </CardHeader>
-        <CardContent>
+      <Section className="mt-5">
+        <SectionHeader>
+          <SectionTitle>Sessions</SectionTitle>
+          <SectionDescription>Open one to replay the transcript, scores and better answers.</SectionDescription>
+        </SectionHeader>
+        <SectionContent>
           <ul className="divide-y">
             {p.history.map((h) => {
               const done = h.status === "completed";
@@ -110,8 +110,8 @@ export default async function ProgressPage() {
               );
             })}
           </ul>
-        </CardContent>
-      </Card>
+        </SectionContent>
+      </Section>
     </>
   );
 }

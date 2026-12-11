@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { ArrowRight, BookOpenCheck, CheckCircle2, Circle, FileUp, Gavel, Hand, Hourglass, School } from "lucide-react";
 import { PageHeader } from "@/components/shell/page-header";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Section, SectionContent, SectionDescription, SectionHeader, SectionTitle } from "@/components/ui/section";
 import { ReadinessMeter } from "@/components/progress/readiness-meter";
 import { firstName, requireProfile } from "@/lib/auth";
 import { loadProgress } from "@/lib/data/progress";
@@ -25,19 +25,19 @@ export default async function HomePage() {
     return (
       <>
         <PageHeader title={`Welcome, ${firstName(profile)}`} description="Your Defense Rooms and cohort readiness live here." />
-        <Card>
-          <CardHeader>
-            <CardTitle>Create your first Defense Room</CardTitle>
-            <CardDescription>Share a join code with your cohort, set the rubric, and watch readiness grow.</CardDescription>
-          </CardHeader>
-          <CardContent>
+        <Section>
+          <SectionHeader>
+            <SectionTitle>Create your first Defense Room</SectionTitle>
+            <SectionDescription>Share a join code with your cohort, set the rubric, and watch readiness grow.</SectionDescription>
+          </SectionHeader>
+          <SectionContent>
             <Button asChild>
               <Link href="/lecturer/rooms">
                 <School /> Go to Rooms
               </Link>
             </Button>
-          </CardContent>
-        </Card>
+          </SectionContent>
+        </Section>
       </>
     );
   }
@@ -68,12 +68,12 @@ export default async function HomePage() {
         }
       />
       <div className="grid gap-5 md:grid-cols-[1.3fr_1fr]">
-        <Card>
-          <CardHeader>
-            <CardTitle>Your path to defense day</CardTitle>
-            <CardDescription>Three steps. Do them in order the first time.</CardDescription>
-          </CardHeader>
-          <CardContent>
+        <Section>
+          <SectionHeader>
+            <SectionTitle>Your path to defense day</SectionTitle>
+            <SectionDescription>Three steps. Do them in order the first time.</SectionDescription>
+          </SectionHeader>
+          <SectionContent>
             <ol className="space-y-3">
               {steps.map((s, i) => (
                 <li key={s.title} className="flex items-center gap-4 rounded-xl border bg-background/60 p-4">
@@ -90,20 +90,20 @@ export default async function HomePage() {
                 </li>
               ))}
             </ol>
-          </CardContent>
-        </Card>
-        <Card className="flex flex-col">
-          <CardHeader>
-            <CardTitle>Readiness</CardTitle>
-            <CardDescription>Combines your recent scores, question coverage and fixes done.</CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-1 flex-col items-center justify-center pb-8">
+          </SectionContent>
+        </Section>
+        <Section className="flex flex-col">
+          <SectionHeader>
+            <SectionTitle>Readiness</SectionTitle>
+            <SectionDescription>Combines your recent scores, question coverage and fixes done.</SectionDescription>
+          </SectionHeader>
+          <SectionContent className="flex flex-1 flex-col items-center justify-center pb-8">
             <ReadinessMeter value={progress?.readiness ?? 0} />
             <p className="mt-4 text-center text-small text-muted-foreground">
               {!current ? "Upload your chapters to start the meter." : progress?.lastVerdict ? `Last score: ${progress.lastVerdict.score}/100 (Grade ${progress.lastVerdict.grade}).` : "Take a mock defense to move the meter."}
             </p>
-          </CardContent>
-        </Card>
+          </SectionContent>
+        </Section>
       </div>
     </>
   );

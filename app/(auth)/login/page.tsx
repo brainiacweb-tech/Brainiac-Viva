@@ -13,7 +13,7 @@ import { safeNext } from "@/lib/safe-redirect";
 export const metadata: Metadata = { title: "Sign in" };
 
 const ERRORS: Record<string, string> = {
-  cancelled: "Sign-in was cancelled. No wahala — tap the button when you're ready.",
+  cancelled: "Sign-in was cancelled. No wahala. Tap the button when you're ready.",
   failed: "Google sign-in didn't go through. Please try again.",
 };
 
@@ -58,7 +58,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           )}
         </div>
         <p className="mt-4 text-center text-small text-muted-foreground">
-          Any Google account works — personal Gmail or your school account.
+          Any Google account works: personal Gmail or your school account.
         </p>
 
         <div className="mt-10 flex items-start gap-3 rounded-lg bg-secondary/60 p-4 text-small text-secondary-foreground">

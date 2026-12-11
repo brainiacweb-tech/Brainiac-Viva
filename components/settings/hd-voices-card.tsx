@@ -97,7 +97,7 @@ export function HdVoicesCard({ compact = false }: { compact?: boolean }) {
   const slow = speed !== null && speed > 1.2;
 
   return (
-    <section className={cn("rounded-xl border bg-card", compact ? "p-4" : "p-5")} aria-labelledby="hd-title">
+    <section className={cn(compact ? "rounded-xl border bg-card p-4" : "border-t pt-6")} aria-labelledby="hd-title">
       <div className="flex items-start gap-3">
         <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent/15 text-accent">
           <AudioLines className="size-5" aria-hidden />

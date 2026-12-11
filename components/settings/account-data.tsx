@@ -12,7 +12,7 @@ export function AccountData() {
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   return (
-    <section className="space-y-4 rounded-xl border bg-card p-5">
+    <section className="space-y-4 border-t pt-6">
       <div>
         <h2 className="font-medium">Your data</h2>
         <p className="mt-1 text-small text-muted-foreground">Download a copy of everything, or delete your account with all your documents, sessions and scores.</p>

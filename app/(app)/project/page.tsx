@@ -14,7 +14,7 @@ import { Uploader } from "@/components/project/uploader";
 import { PageHeader } from "@/components/shell/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Section, SectionContent, SectionDescription, SectionHeader, SectionTitle } from "@/components/ui/section";
 import { requireProfile } from "@/lib/auth";
 import { loadProgress } from "@/lib/data/progress";
 import { daysUntil, getCurrentProject, listDocuments } from "@/lib/data/projects";
@@ -84,28 +84,28 @@ export default async function ProjectPage({ searchParams }: { searchParams: Prom
 
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
         <div className="min-w-0 space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Documents</CardTitle>
-              <CardDescription>Chapters (PDF or Word) and your slides. The more of the thesis you upload, the sharper the panel.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
+          <Section>
+            <SectionHeader>
+              <SectionTitle>Documents</SectionTitle>
+              <SectionDescription>Chapters (PDF or Word) and your slides. The more of the thesis you upload, the sharper the panel.</SectionDescription>
+            </SectionHeader>
+            <SectionContent className="space-y-4">
               <DocumentList docs={docs} />
               <Uploader projectId={current.id} />
-            </CardContent>
-          </Card>
+            </SectionContent>
+          </Section>
           <AnalysisPanel projectId={current.id} analysis={current.analysis} status={current.status} hasDocs={docs.length > 0} autoStart={analyse === "1"} />
         </div>
 
         <aside className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-body">Project details</CardTitle>
-            </CardHeader>
-            <CardContent>
+          <Section>
+            <SectionHeader>
+              <SectionTitle className="text-body">Project details</SectionTitle>
+            </SectionHeader>
+            <SectionContent>
               <ProjectForm initial={current} />
-            </CardContent>
-          </Card>
+            </SectionContent>
+          </Section>
           <GroupPanel
             projectId={current.id}
             projectTitle={current.title}
@@ -117,14 +117,14 @@ export default async function ProjectPage({ searchParams }: { searchParams: Prom
           />
           <RoomsCard projectId={current.id} rooms={rooms} initialCode={code} />
           {comments.length > 0 && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-body">Supervisor comments</CardTitle>
-              </CardHeader>
-              <CardContent>
+            <Section>
+              <SectionHeader>
+                <SectionTitle className="text-body">Supervisor comments</SectionTitle>
+              </SectionHeader>
+              <SectionContent>
                 <Comments projectId={current.id} path="/project" me={userId} comments={comments} />
-              </CardContent>
-            </Card>
+              </SectionContent>
+            </Section>
           )}
           <PrivacyNote />
           {isOwner && <DangerZone projectId={current.id} title={current.title} />}

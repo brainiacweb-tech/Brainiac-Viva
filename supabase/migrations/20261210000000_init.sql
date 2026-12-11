@@ -1,4 +1,4 @@
--- Brainiac Viva — initial schema
+-- Brainiac Viva: initial schema
 -- RLS is enabled on EVERY table. Helper functions are SECURITY DEFINER with a fixed search_path
 -- so policies can check membership without recursive RLS evaluation.
 

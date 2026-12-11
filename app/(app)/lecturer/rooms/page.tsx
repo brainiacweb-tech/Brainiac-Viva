@@ -47,7 +47,7 @@ export default async function RoomsPage() {
             <form action={async (fd) => { "use server"; await createRoom(fd); }} className="space-y-4">
               <div className="space-y-1.5">
                 <Label htmlFor="name">Room name</Label>
-                <Input id="name" name="name" required minLength={3} maxLength={80} placeholder="BIT 400 – 2027 Defenses" />
+                <Input id="name" name="name" required minLength={3} maxLength={80} placeholder="BIT 400, 2027 Defenses" />
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="time_limit">Presentation time limit (minutes)</Label>

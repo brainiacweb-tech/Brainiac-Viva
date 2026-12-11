@@ -1,7 +1,7 @@
 import "server-only";
 import { createClient } from "@supabase/supabase-js";
 
-/** Service-role client. Bypasses RLS — use only in trusted server code, never with user-supplied filters alone. */
+/** Service-role client. Bypasses RLS: use only in trusted server code, never with user-supplied filters alone. */
 export function createAdminClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;

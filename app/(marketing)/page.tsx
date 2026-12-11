@@ -27,8 +27,8 @@ const STEPS = [
 
 const STUDENT_FEATURES = [
   { icon: Mic, title: "Voice mock defense", body: "Answer out loud. Each panelist has a different voice, and every word is captioned." },
-  { icon: ListChecks, title: "Questions that matter", body: "Methodology, relevance, technical depth, literature, findings, limitations — grouped and explained." },
-  { icon: Presentation, title: "Slide plan & review", body: "What goes on each slide, what to say, and how long — sized to your department's time limit." },
+  { icon: ListChecks, title: "Questions that matter", body: "Methodology, relevance, technical depth, literature, findings and limitations, grouped and explained." },
+  { icon: Presentation, title: "Slide plan & review", body: "What goes on each slide, what to say, and how long, sized to your department's time limit." },
   { icon: LineChart, title: "Readiness meter", body: "Track scores over time and retry your weak spots with one tap." },
   { icon: Users, title: "Group mode", body: "Share one project, see team readiness, and agree on who answers what." },
   { icon: ShieldCheck, title: "Private by default", body: "Your documents are private to you and your group. Delete anytime." },
@@ -36,7 +36,7 @@ const STUDENT_FEATURES = [
 
 const LECTURER_FEATURES = [
   { icon: ClipboardList, title: "Defense Rooms", body: "Create a room for your cohort, share a join code, set the rubric, time limit and focus areas." },
-  { icon: GraduationCap, title: "Cohort readiness", body: "See who is ready and who needs help — only for students who choose to share." },
+  { icon: GraduationCap, title: "Cohort readiness", body: "See who is ready and who needs help, only for students who choose to share." },
   { icon: MessagesSquare, title: "Live Grading Mode", body: "Suggested questions on screen, quick notes per criterion, and a draft score you edit. You make the final call." },
 ];
 
@@ -51,7 +51,7 @@ const FAQ = [
   },
   {
     q: "Do I need a university email?",
-    a: "No. Continue with any Google account — personal Gmail or your school account.",
+    a: "No. Continue with any Google account: personal Gmail or your school account.",
   },
   {
     q: "Who can see my documents?",
@@ -59,7 +59,7 @@ const FAQ = [
   },
   {
     q: "Will it work on my phone and data bundle?",
-    a: "Yes. It's built mobile-first for mid-range Android phones, keeps pages light, and can be installed to your home screen. Voice is optional — you can always type.",
+    a: "Yes. It's built mobile-first for mid-range Android phones, keeps pages light, and can be installed to your home screen. Voice is optional; you can always type.",
   },
   {
     q: "Is it only for KNUST or only for computing projects?",
@@ -80,7 +80,7 @@ export default function LandingPage() {
             </h1>
             <p className="mt-5 max-w-xl text-[1.0625rem] leading-relaxed text-muted-foreground">
               Upload your project. Get coached on what to say. Then face a panel of three AI lecturers who ask the
-              questions your real panel will — one at a time, out loud if you like — and tell you honestly how you did.
+              questions your real panel will, one at a time and out loud if you like. Then they tell you honestly how you did.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Button asChild size="lg">
@@ -90,7 +90,7 @@ export default function LandingPage() {
               </Button>
               <Button asChild size="lg" variant="outline">
                 <Link href="/demo">
-                  <PlayCircle /> Try the demo — no sign-in
+                  <PlayCircle /> Try the demo, no sign-in
                 </Link>
               </Button>
             </div>
@@ -106,7 +106,7 @@ export default function LandingPage() {
       <section id="how" className="scroll-mt-20 border-t bg-card/40">
         <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
           <h2 className="text-[clamp(1.6rem,3.5vw,2.25rem)] font-semibold">How it works</h2>
-          <p className="mt-2 max-w-xl text-muted-foreground">Three steps. Start the week before, or the night before — no judgement.</p>
+          <p className="mt-2 max-w-xl text-muted-foreground">Three steps. Start the week before, or the night before. No judgement.</p>
           <ol className="mt-10 grid gap-5 md:grid-cols-3">
             {STEPS.map((s, i) => (
               <li key={s.title} className="relative rounded-xl border bg-card p-6">
@@ -150,7 +150,7 @@ export default function LandingPage() {
             <p className="text-small font-semibold uppercase tracking-wider text-saffron">For lecturers & supervisors</p>
             <h2 className="mt-2 text-[clamp(1.6rem,3.5vw,2.25rem)] font-semibold">Better-prepared students. Fairer, faster grading.</h2>
             <p className="mt-4 leading-relaxed text-ivory/80">
-              Set up a Defense Room for your cohort, see who&apos;s ready, and use AI help during real defenses — with
+              Set up a Defense Room for your cohort, see who&apos;s ready, and use AI help during real defenses, with
               you in charge of every final decision.
             </p>
             <Button asChild variant="accent" size="lg" className="mt-8">

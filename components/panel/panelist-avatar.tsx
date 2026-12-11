@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 import type { PanelistId } from "@/lib/panel/panelists";
 
 /**
- * Illustrated, friendly, fictional panelist avatars. Pure SVG — no photos, no real people.
+ * Illustrated, friendly, fictional panelist avatars. Pure SVG: no photos, no real people.
  * Each has a distinct silhouette so they read well at 40px.
  */
 export function PanelistAvatar({ id, className, title }: { id: PanelistId; className?: string; title?: string }) {

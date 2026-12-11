@@ -58,7 +58,7 @@ export function OnboardingFlow({ name, institutions, next }: { name: string; ava
                 <p className="mt-3 text-muted-foreground">Here&apos;s how Brainiac Viva gets you defense-ready:</p>
                 <ul className="mt-6 space-y-4">
                   {[
-                    { icon: BookOpenCheck, t: "Coach Me", d: "Pitches, a slide script and likely questions — from your own document." },
+                    { icon: BookOpenCheck, t: "Coach Me", d: "Pitches, a slide script and likely questions, all from your own document." },
                     { icon: MessagesSquare, t: "Mock Defense", d: "Three AI lecturers question you, by voice or text." },
                     { icon: Presentation, t: "Verdict", d: "An honest score, your weak spots, and better answers." },
                   ].map((x) => (

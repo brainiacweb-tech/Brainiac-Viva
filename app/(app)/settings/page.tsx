@@ -16,11 +16,11 @@ export default async function SettingsPage() {
   return (
     <>
       <PageHeader icon={SettingsIcon} title="Settings" description={profile.email ?? undefined} />
-      <div className="max-w-2xl space-y-8">
+      <div className="max-w-2xl space-y-6">
         <SettingsForm voice={profile.settings?.voice ?? true} />
         <HdVoicesCard />
 
-        <section className="rounded-xl border bg-card p-5">
+        <section className="border-t pt-6">
           <h2 className="flex items-center gap-2 font-medium">
             <Crown className="size-4 text-accent" aria-hidden /> Plan: {profile.is_pro ? "Pro" : "Free"}
           </h2>
@@ -37,7 +37,7 @@ export default async function SettingsPage() {
           )}
         </section>
 
-        <Link href="/guide" className="flex items-center gap-3 rounded-xl border bg-card p-5 transition hover:border-accent">
+        <Link href="/guide" className="-mx-3 flex items-center gap-3 rounded-lg border-t px-3 py-5 transition hover:bg-secondary/60">
           <CircleHelp className="size-5 shrink-0 text-accent" aria-hidden />
           <span className="flex-1">
             <span className="block font-medium">How to use Brainiac Viva</span>

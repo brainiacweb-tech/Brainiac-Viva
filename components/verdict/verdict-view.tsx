@@ -4,7 +4,8 @@ import Link from "next/link";
 import { animate } from "framer-motion";
 import { ArrowRight, Check, ChevronDown, Crosshair, LineChart, Share2, Skull, Sparkles, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
+import { Section, SectionContent, SectionHeader, SectionTitle } from "@/components/ui/section";
 import type { CriteriaScores } from "@/lib/rubric";
 import { useReducedMotionSafe } from "@/lib/hooks/use-reduced-motion-safe";
 import { cn } from "@/lib/utils";
@@ -104,27 +105,27 @@ export function VerdictView({ verdict, turns, retryHref, shareUrl, footer }: Pro
       </Card>
 
       <div className="grid gap-5 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>How you did, by criterion</CardTitle>
-          </CardHeader>
-          <CardContent>
+        <Section>
+          <SectionHeader>
+            <SectionTitle>How you did, by criterion</SectionTitle>
+          </SectionHeader>
+          <SectionContent>
             <CriteriaRadar criteria={verdict.criteria} />
-          </CardContent>
-        </Card>
+          </SectionContent>
+        </Section>
         <div className="space-y-5">
           <ListCard title="Strengths" icon={Check} tone="text-success" items={verdict.strengths} />
           <ListCard title="Weaknesses" icon={TriangleAlert} tone="text-warning" items={verdict.weaknesses} />
         </div>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
+      <Section>
+        <SectionHeader>
+          <SectionTitle className="flex items-center gap-2">
             <Skull className="size-5 text-danger" aria-hidden /> 3 questions that would sink you
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
+          </SectionTitle>
+        </SectionHeader>
+        <SectionContent className="space-y-4">
           {verdict.killer_questions.map((k, i) => (
             <div key={i} className="rounded-xl border bg-background/60 p-4">
               <p className="font-semibold">{k.question}</p>
@@ -135,15 +136,15 @@ export function VerdictView({ verdict, turns, retryHref, shareUrl, footer }: Pro
               <p className="mt-1 text-small">{k.better_answer}</p>
             </div>
           ))}
-        </CardContent>
-      </Card>
+        </SectionContent>
+      </Section>
 
       {turns.length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Answer by answer</CardTitle>
-          </CardHeader>
-          <CardContent>
+        <Section>
+          <SectionHeader>
+            <SectionTitle>Answer by answer</SectionTitle>
+          </SectionHeader>
+          <SectionContent>
             <ol className="space-y-2">
               {turns.map((t) => {
                 const isOpen = open === t.idx;
@@ -172,8 +173,8 @@ export function VerdictView({ verdict, turns, retryHref, shareUrl, footer }: Pro
                 );
               })}
             </ol>
-          </CardContent>
-        </Card>
+          </SectionContent>
+        </Section>
       )}
 
       {footer ?? (
@@ -215,11 +216,11 @@ function Block({ label, children, className }: { label: string; children: React.
 
 function ListCard({ title, icon: Icon, tone, items }: { title: string; icon: typeof Check; tone: string; items: string[] }) {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-body">{title}</CardTitle>
-      </CardHeader>
-      <CardContent>
+    <Section>
+      <SectionHeader>
+        <SectionTitle className="text-body">{title}</SectionTitle>
+      </SectionHeader>
+      <SectionContent>
         <ul className="space-y-2 text-small">
           {items.map((s, i) => (
             <li key={i} className="flex gap-2">
@@ -228,7 +229,7 @@ function ListCard({ title, icon: Icon, tone, items }: { title: string; icon: typ
             </li>
           ))}
         </ul>
-      </CardContent>
-    </Card>
+      </SectionContent>
+    </Section>
   );
 }

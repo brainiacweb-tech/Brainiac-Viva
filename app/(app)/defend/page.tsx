@@ -5,7 +5,7 @@ import { SetupForm } from "@/components/defense/setup-form";
 import { PanelistAvatar } from "@/components/panel/panelist-avatar";
 import { EmptyState } from "@/components/shell/empty-state";
 import { PageHeader } from "@/components/shell/page-header";
-import { Card, CardContent } from "@/components/ui/card";
+import { Section, SectionContent } from "@/components/ui/section";
 import { requireProfile } from "@/lib/auth";
 import { getCurrentProject } from "@/lib/data/projects";
 import { firstNameOf, loadTeam, type RoomSettings } from "@/lib/data/sessions";
@@ -64,11 +64,11 @@ export default async function DefendPage({ searchParams }: { searchParams: Promi
         </Link>
       )}
       <div className="grid gap-6 lg:grid-cols-[1fr_280px]">
-        <Card>
-          <CardContent className="pt-5 sm:pt-6">
+        <Section>
+          <SectionContent>
             <SetupForm projectId={current.id} rooms={rooms} initialFocus={focus} canTeam={team.length > 1} teamNames={team.map((m) => firstNameOf(m.full_name))} />
-          </CardContent>
-        </Card>
+          </SectionContent>
+        </Section>
         <aside className="space-y-3">
           <p className="text-small font-semibold">Your panel</p>
           {DEFAULT_PANEL.map((p) => (

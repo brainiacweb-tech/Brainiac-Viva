@@ -10,7 +10,7 @@ const sora = Sora({ subsets: ["latin"], variable: "--font-sora", display: "swap"
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
-  title: { default: "Brainiac Viva — Rehearse your defense before the panel does", template: "%s · Brainiac Viva" },
+  title: { default: "Brainiac Viva: Rehearse your defense before the panel does", template: "%s · Brainiac Viva" },
   description:
     "Prepare for your final-year project defense against a panel of AI lecturers. Coaching, mock vivas with voice, and an honest verdict. A BrainiacTech Hub product.",
   applicationName: "Brainiac Viva",
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   },
   // Link previews on WhatsApp, X, LinkedIn, Facebook, Telegram and Slack. Pages without their own image inherit this one.
   openGraph: {
-    title: "Brainiac Viva — Rehearse your defense before the panel does",
+    title: "Brainiac Viva: Rehearse your defense before the panel does",
     description: "Face a panel of AI lecturers, get coached on your own project, and get an honest verdict before your real defense.",
     siteName: "Brainiac Viva",
     locale: "en_GH",
@@ -34,7 +34,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Brainiac Viva — Rehearse your defense before the panel does",
+    title: "Brainiac Viva: Rehearse your defense before the panel does",
     description: "Face a panel of AI lecturers, get coached on your own project, and get an honest verdict before your real defense.",
     images: ["/og-image.png"],
   },

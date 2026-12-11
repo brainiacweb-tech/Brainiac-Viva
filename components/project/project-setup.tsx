@@ -5,7 +5,6 @@ import { Check, FileText, FileUp, Loader2, PencilLine } from "lucide-react";
 import { extractProjectDetails, startProjectFromUpload, type ExtractedDetails } from "@/app/(app)/project/actions";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { titleFromFileName } from "@/lib/ai/prompts/projectDetails";
 import { cn } from "@/lib/utils";
 import { ProjectForm } from "./project-form";
@@ -61,8 +60,7 @@ export function ProjectSetup({ defaultLevel, defaultDepartment }: { defaultLevel
 
   if (phase.at === "manual") {
     return (
-      <Card className="max-w-2xl">
-        <CardContent className="space-y-5 pt-5 sm:pt-6">
+      <div className="max-w-2xl space-y-5">
           {projectId ? (
             <ProjectForm initial={{ id: projectId }} submitLabel="Save and continue" onSaved={() => router.push("/project")} />
           ) : (
@@ -71,16 +69,14 @@ export function ProjectSetup({ defaultLevel, defaultDepartment }: { defaultLevel
           <Button variant="ghost" size="sm" onClick={() => setPhase({ at: "choose" })}>
             <FileUp /> Upload my document instead
           </Button>
-        </CardContent>
-      </Card>
+      </div>
     );
   }
 
   if (phase.at === "review") {
     const { details } = phase;
     return (
-      <Card className="max-w-2xl">
-        <CardContent className="space-y-5 pt-5 sm:pt-6">
+      <div className="max-w-2xl space-y-5">
           <div className="flex items-start gap-3 rounded-lg bg-secondary/60 p-3 text-small">
             <FileText className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
             <p>
@@ -95,8 +91,7 @@ export function ProjectSetup({ defaultLevel, defaultDepartment }: { defaultLevel
             submitLabel="Looks right, analyse my project"
             onSaved={() => router.push("/project?analyse=1")}
           />
-        </CardContent>
-      </Card>
+      </div>
     );
   }
 
@@ -104,8 +99,7 @@ export function ProjectSetup({ defaultLevel, defaultDepartment }: { defaultLevel
   const stepIndex = working ? STEPS.findIndex((s) => s.id === phase.step) : -1;
 
   return (
-    <Card className="max-w-2xl">
-      <CardContent className="space-y-4 pt-5 sm:pt-6">
+    <div className="max-w-2xl space-y-4">
         {working ? (
           <div aria-live="polite" className="space-y-4 py-2">
             <p className="font-medium">
@@ -182,7 +176,6 @@ export function ProjectSetup({ defaultLevel, defaultDepartment }: { defaultLevel
             </div>
           </>
         )}
-      </CardContent>
-    </Card>
+    </div>
   );
 }

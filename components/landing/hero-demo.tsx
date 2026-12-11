@@ -17,11 +17,11 @@ const SCRIPT: Beat[] = [
   { kind: "ask", who: "mensah", text: "You surveyed 120 residents. How did you arrive at that sample size?" },
   { kind: "answer", text: "We used Yamane's formula on the two flood-prone communities in our study area…" },
   { kind: "confer" },
-  { kind: "ask", who: "owusu", text: "Good. Now the 'so what' — how does this help a trader at Kejetia when the rains come?" },
+  { kind: "ask", who: "owusu", text: "Good. Now the 'so what'. How does this help a trader at Kejetia when the rains come?" },
   { kind: "answer", text: "She gets an SMS alert about 40 minutes before the drains overflow, so she can move her goods." },
   { kind: "confer" },
   { kind: "ask", who: "asante", text: "Let me stop you there. What happens to those alerts when the network goes down in a storm?" },
-  { kind: "answer", text: "That's a limitation we acknowledged in Chapter 5 — we recommend a USSD fallback…" },
+  { kind: "answer", text: "That's a limitation we acknowledged in Chapter 5. We recommend a USSD fallback…" },
   { kind: "confer" },
 ];
 

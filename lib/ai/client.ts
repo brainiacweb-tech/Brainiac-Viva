@@ -74,11 +74,17 @@ export interface CallResult<T> {
   usage: { input: number; output: number; cacheRead: number; cacheWrite: number; model: string };
 }
 
+/** House style for every engine's student-facing text. First, so it is part of each engine's cached prefix. */
+const STYLE_BLOCK: BetaTextBlockParam = {
+  type: "text",
+  text: "Writing style for every text value you return: never use em dashes (\u2014) or en dashes (\u2013) as punctuation. Use a comma, colon, full stop or brackets instead.",
+};
+
 function requestBase<T>(opts: StructuredCall<T>) {
   return {
     model: opts.model,
     max_tokens: opts.maxTokens,
-    system: opts.system,
+    system: [STYLE_BLOCK, ...opts.system],
     messages: opts.messages,
     // Sonnet: no thinking for snappy panel/coach turns. Opus 5.5 thinks adaptively (cannot be disabled).
     ...(opts.model === MODELS.fast ? { thinking: { type: "between_tools" as const } } : {}),
