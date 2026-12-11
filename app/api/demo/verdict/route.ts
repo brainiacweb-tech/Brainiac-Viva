@@ -5,7 +5,7 @@ import { QUESTION_AREAS } from "@/lib/ai/prompts/shared";
 import { errorResponse, HttpError } from "@/lib/api";
 import { loadDemoProject } from "@/lib/data/demo";
 import { clientIp, LimitError, rateLimit } from "@/lib/limits";
-import { DEMO_TURNS } from "@/lib/panel/demo-limits";
+import { DEMO_TURNS, demoVerdictAllowed } from "@/lib/panel/demo-limits";
 import { DEFAULT_PANEL } from "@/lib/panel/panelists";
 import { generateVerdict } from "@/lib/verdict/engine";
 
@@ -32,6 +32,7 @@ export async function POST(req: Request) {
       throw new LimitError("You've had your free demo verdict. Sign in with Google to practise with your own project.", 402);
     }
     const { turns } = z.object({ turns: z.array(Turn).min(1).max(DEMO_TURNS) }).parse(await req.json());
+    if (!(await demoVerdictAllowed(ip))) throw new LimitError("Demo limit reached for today on this network. Sign in with Google to practise with your own project.", 402);
     const demo = await loadDemoProject();
     if (!demo) throw new HttpError(503, "The demo project isn't set up on this server yet.");
     const v = await generateVerdict({

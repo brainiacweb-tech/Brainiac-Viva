@@ -1,7 +1,9 @@
 import "server-only";
+import { headers } from "next/headers";
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
 import { AiError } from "@/lib/ai/client";
+import { describeError, logError } from "@/lib/error-log";
 import { LimitError } from "@/lib/limits";
 import { getSettings } from "@/lib/settings";
 import { createClient } from "@/lib/supabase/server";
@@ -35,6 +37,8 @@ export function errorInfo(err: unknown): { status: number; message: string } {
   if (err instanceof HttpError) return { status: err.status, message: err.message };
   if (err instanceof LimitError) return { status: err.status, message: err.message };
   if (err instanceof ZodError) return { status: 400, message: "Some of the details sent were not valid." };
+  // A missing or cut-off JSON body (req.json() failing) is a bad request, not a server fault.
+  if (err instanceof SyntaxError) return { status: 400, message: "Some of the details sent were not valid." };
   if (err instanceof AiError) {
     const message =
       err.code === "refusal"
@@ -44,12 +48,34 @@ export function errorInfo(err: unknown): { status: number; message: string } {
           : err.code === "paused"
             ? err.message
           : "The AI panel is busy right now. Please try again in a moment.";
+    if (err.code !== "refusal" && err.code !== "paused") recordServerError(`AiError ${err.code}: ${err.message}`);
     return { status: err.code === "refusal" ? 422 : 503, message };
   }
-  // Supabase errors are plain objects, not Error instances: log their code and message too.
-  const e = err as { message?: unknown; code?: unknown } | null;
-  console.error("[api]", err instanceof Error ? err.message : typeof e?.message === "string" ? `${String(e.code ?? "")} ${e.message}`.trim() : "unknown error");
+  // Supabase errors are plain objects, not Error instances: describeError logs their code and message too.
+  const description = describeError(err);
+  console.error("[api]", description);
+  recordServerError(description);
   return { status: 500, message: "Something went wrong on our side. Please try again." };
+}
+
+/** Stores the error with the page it came from (and the user, when known) for the admin System page. */
+function recordServerError(message: string) {
+  void (async () => {
+    let path: string | null = null;
+    let userAgent: string | null = null;
+    let userId: string | null = null;
+    try {
+      const h = await headers();
+      const ref = h.get("referer");
+      path = ref ? new URL(ref).pathname : null;
+      userAgent = h.get("user-agent");
+      const { data } = await (await createClient()).auth.getClaims();
+      userId = data?.claims?.sub ?? null;
+    } catch {
+      // outside a request (or no session): log without these details
+    }
+    logError({ source: "server", message, path, userAgent, userId });
+  })();
 }
 
 export function errorResponse(err: unknown) {

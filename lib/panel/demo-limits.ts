@@ -1,20 +1,38 @@
 import "server-only";
+import { createHash } from "node:crypto";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 /** The guest demo is always a Quick defense. */
 export const DEMO_TURNS = 5;
-/** Demo defenses a single IP may start per day (per server instance; a soft guard against abuse). */
+/** Demo defenses one network may start per day. */
 const DEMO_STARTS_PER_IP = 3;
+/** Demo verdicts one network may get per day. */
+const DEMO_VERDICTS_PER_IP = 3;
+/** All networks together, per day: bounds what the public demo can cost even under abuse. */
+const DEMO_STARTS_GLOBAL = 400;
+const DEMO_VERDICTS_GLOBAL = 300;
 
-const starts = new Map<string, { day: string; n: number }>();
+/** Network addresses are stored only as a salted hash, so the table never holds a raw IP. */
+function hashIp(ip: string) {
+  const salt = process.env.SUPABASE_SERVICE_ROLE_KEY?.slice(-16) ?? "brainiac-viva";
+  return createHash("sha256").update(`${salt}:${ip}`).digest("hex").slice(0, 32);
+}
 
-export function demoStartAllowed(ip: string) {
-  const day = new Date().toISOString().slice(0, 10);
-  const s = starts.get(ip);
-  if (!s || s.day !== day) {
-    starts.set(ip, { day, n: 1 });
-    return true;
+async function consume(ip: string, kind: "start" | "verdict", perIp: number, global: number) {
+  const { data, error } = await createAdminClient().rpc("demo_consume", { p_ip_hash: hashIp(ip), p_kind: kind, p_limit: perIp, p_global: global });
+  if (error) {
+    console.error("[demo-limits]", error.code, error.message);
+    return true; // a counting failure should not take the demo down; the per-instance burst limiter still applies
   }
-  if (s.n >= DEMO_STARTS_PER_IP) return false;
-  s.n += 1;
-  return true;
+  return data === true;
+}
+
+/** Counts a demo start for this network. False when today's limit (per network or overall) is used up. */
+export function demoStartAllowed(ip: string) {
+  return consume(ip, "start", DEMO_STARTS_PER_IP, DEMO_STARTS_GLOBAL);
+}
+
+/** Counts a demo verdict for this network. False when today's limit (per network or overall) is used up. */
+export function demoVerdictAllowed(ip: string) {
+  return consume(ip, "verdict", DEMO_VERDICTS_PER_IP, DEMO_VERDICTS_GLOBAL);
 }

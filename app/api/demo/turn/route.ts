@@ -36,7 +36,7 @@ export async function POST(req: Request) {
       if ((await cookies()).get("bv_demo_done")?.value === "1") {
         throw new LimitError("You've had your free demo defense. Sign in with Google to keep practising with your own project.", 402);
       }
-      if (!demoStartAllowed(ip)) throw new LimitError("Demo limit reached for today on this network. Sign in to practise with your own project.");
+      if (!(await demoStartAllowed(ip))) throw new LimitError("Demo limit reached for today on this network. Sign in to practise with your own project.");
     }
     const last = parsed.transcript.at(-1);
     if (last && !last.skipped && !last.answer?.trim()) throw new HttpError(400, "Answer the question, or tap \"I don't know\".");
