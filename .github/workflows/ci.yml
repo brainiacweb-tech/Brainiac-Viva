@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   check:
-    name: Typecheck, lint and unit tests
+    name: Typecheck, lint, unit tests and build
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -36,3 +36,13 @@ jobs:
 
       - name: Unit tests
         run: npm test
+
+      # Catches what typecheck misses: route config, server/client boundaries, static generation.
+      # Placeholder values: the build reads these names but makes no calls to the services.
+      - name: Production build
+        run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder
+          NEXT_PUBLIC_APP_URL: https://brainiac-viva.vercel.app
+          NEXT_TELEMETRY_DISABLED: "1"
