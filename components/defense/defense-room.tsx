@@ -78,6 +78,10 @@ export function DefenseRoom(props: Props) {
   const holdStart = useRef(0);
   const started = useRef(false);
   const textRef = useRef<HTMLTextAreaElement>(null);
+  // The last request, so "Try again" resends the same answer instead of an empty one.
+  const lastBody = useRef<{ answer?: string; seconds?: number; skipped?: boolean }>({});
+  // Limits (free demo used up, plan limits) can't be fixed by retrying; hide "Try again" for them.
+  const [retryable, setRetryable] = useState(true);
 
   const byId = useCallback((id?: string) => panel.find((p) => p.id === id), [panel]);
   const current = s.turns.at(-1);
@@ -107,10 +111,13 @@ export function DefenseRoom(props: Props) {
   const request = useCallback(
     async (body: { answer?: string; seconds?: number; skipped?: boolean }) => {
       const st = useDefense.getState();
+      lastBody.current = body;
+      setRetryable(true);
       st.set({ status: "thinking", error: null, live: null });
       try {
         const res = await driver.next(body, useDefense.getState().turns);
         if (!res.ok || !res.body) {
+          if ([401, 402, 403].includes(res.status)) setRetryable(false);
           const j = (await res.json().catch(() => ({}))) as { error?: string };
           throw new Error(j.error ?? "The panel couldn't continue. Try again.");
         }
@@ -330,9 +337,11 @@ export function DefenseRoom(props: Props) {
           <Alert className="mt-3" tone="error">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span>{s.error}</span>
-              <Button size="sm" variant="outline" onClick={() => void request({})}>
-                Try again
-              </Button>
+              {retryable && (
+                <Button size="sm" variant="outline" onClick={() => void request(lastBody.current)}>
+                  Try again
+                </Button>
+              )}
             </div>
           </Alert>
         )}
