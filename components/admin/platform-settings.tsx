@@ -1,4 +1,5 @@
 "use client";
+import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Bot, Gauge, GraduationCap, PlayCircle, Save, Wrench } from "lucide-react";
@@ -34,7 +35,7 @@ export function PlatformSettings({ initial }: { initial: AppSettings }) {
 
   return (
     <div className="space-y-5">
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <Section icon={Wrench} title="Maintenance mode" desc="Shows a 'We'll be right back' page to everyone except admins. Use it during upgrades or incidents.">
           <Toggle id="maint" label="Maintenance mode" checked={s.maintenance_mode} onChange={(v) => set("maintenance_mode", v)} danger />
           <div className="space-y-1.5">
@@ -56,7 +57,7 @@ export function PlatformSettings({ initial }: { initial: AppSettings }) {
         </Section>
 
         <Section icon={Gauge} title="Limits" desc="Free-tier allowance and a multiplier on every daily AI limit (Pro already gets 4x on top).">
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="free">Free mock defenses per student</Label>
               <Input id="free" type="number" min={0} max={50} value={s.free_defenses} onChange={(e) => set("free_defenses", Math.max(0, Math.min(50, Number(e.target.value) || 0)))} />
@@ -70,7 +71,13 @@ export function PlatformSettings({ initial }: { initial: AppSettings }) {
         </Section>
       </div>
 
-      <div className="sticky bottom-20 z-20 flex flex-wrap items-center gap-3 rounded-xl border bg-card/95 p-3 shadow-lg backdrop-blur lg:bottom-4">
+      {/* Floats above the content only while there is something to save, so it never covers the settings otherwise. */}
+      <div
+        className={cn(
+          "flex flex-wrap items-center gap-3 rounded-xl border bg-card p-3",
+          dirty && "sticky bottom-20 z-20 shadow-lg lg:bottom-4",
+        )}
+      >
         <Button onClick={save} disabled={!dirty || pending}>
           <Save /> {pending ? "Saving..." : "Save changes"}
         </Button>

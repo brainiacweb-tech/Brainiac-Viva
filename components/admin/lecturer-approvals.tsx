@@ -13,7 +13,7 @@ export function LecturerApprovals({ rows }: { rows: { id: string; name: string; 
         <li key={r.id} className="flex flex-wrap items-center gap-3 py-2.5">
           <div className="min-w-0 flex-1">
             <p className="text-small font-medium">{r.name}</p>
-            <p className="truncate text-xs text-muted-foreground">
+            <p className="text-xs text-muted-foreground [overflow-wrap:anywhere]">
               {r.email}
               {r.department ? ` · ${r.department}` : ""}
             </p>

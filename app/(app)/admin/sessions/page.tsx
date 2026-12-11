@@ -48,12 +48,22 @@ export default async function AdminSessionsPage({ searchParams }: { searchParams
         <CardHeader>
           <CardTitle className="text-body">Recent sessions</CardTitle>
           <CardDescription>
-            <span className="mr-2">Show:</span>
-            {[undefined, "active", "paused", "completed", "abandoned"].map((s) => (
-              <Link key={s ?? "all"} href={s ? `/admin/sessions?status=${s}` : "/admin/sessions"} className={cn("mr-3 inline-block py-1 capitalize underline-offset-2 hover:underline", (status ?? undefined) === s && "font-semibold text-foreground underline")}>
-                {s ?? "all"}
-              </Link>
-            ))}
+            <span className="sr-only">Show:</span>
+            <span className="mt-1 flex flex-wrap gap-2">
+              {[undefined, "active", "paused", "completed", "abandoned"].map((s) => {
+                const on = (status ?? undefined) === s;
+                return (
+                  <Link
+                    key={s ?? "all"}
+                    href={s ? `/admin/sessions?status=${s}` : "/admin/sessions"}
+                    aria-current={on ? "page" : undefined}
+                    className={cn("inline-flex h-9 items-center rounded-full border px-3.5 capitalize", on ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:text-foreground")}
+                  >
+                    {s ?? "all"}
+                  </Link>
+                );
+              })}
+            </span>
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -63,7 +73,7 @@ export default async function AdminSessionsPage({ searchParams }: { searchParams
             <p className="text-small text-muted-foreground">No sessions here.</p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[720px] text-small">
+              <table className="stack-table w-full text-small md:min-w-[720px]">
                 <thead className="text-left text-muted-foreground">
                   <tr>
                     <th scope="col" className="py-2 font-medium">Student</th>
@@ -81,23 +91,23 @@ export default async function AdminSessionsPage({ searchParams }: { searchParams
                     const v = (r.verdicts as unknown as { score: number; grade: string }[] | null)?.[0];
                     return (
                       <tr key={r.id as string}>
-                        <td className="py-2.5">
+                        <td data-stack="title" className="py-2.5">
                           <Link href={`/admin/users/${r.user_id}`} className="font-medium underline-offset-2 hover:underline">
                             {p?.full_name ?? p?.email ?? "Unknown"}
                           </Link>
                         </td>
-                        <td className="py-2.5 capitalize">
+                        <td data-label="Setup" className="py-2.5 capitalize">
                           {r.strictness as string} · {r.length as string} · {r.mode as string}
                         </td>
-                        <td className="py-2.5">{(r.rooms as unknown as { name: string } | null)?.name ?? "–"}</td>
-                        <td className="py-2.5" title={fmtDate(r.started_at as string, true)}>
+                        <td data-label="Room" className="py-2.5">{(r.rooms as unknown as { name: string } | null)?.name ?? "–"}</td>
+                        <td data-label="Started" className="py-2.5" title={fmtDate(r.started_at as string, true)}>
                           {ago(r.started_at as string)}
                         </td>
-                        <td className="py-2.5">
+                        <td data-label="Status" className="py-2.5">
                           <span className={cn("rounded-full px-2 py-0.5 text-xs capitalize", STATUS_STYLE[r.status as string])}>{r.status as string}</span>
                         </td>
-                        <td className="py-2.5 text-right tabular-nums">{v ? `${v.score} (${v.grade})` : "–"}</td>
-                        <td className="py-2.5 text-right">{["active", "paused"].includes(r.status as string) && <SessionControls id={r.id as string} />}</td>
+                        <td data-label="Score" className="py-2.5 text-right tabular-nums">{v ? `${v.score} (${v.grade})` : "–"}</td>
+                        <td data-stack="actions" className="py-2.5 text-right">{["active", "paused"].includes(r.status as string) && <SessionControls id={r.id as string} />}</td>
                       </tr>
                     );
                   })}

@@ -75,11 +75,18 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: P
         <CardHeader>
           <CardTitle className="text-body">{rows?.length ?? 0} entries{rows?.length === 300 ? " (latest 300)" : ""}</CardTitle>
           <CardDescription>
-            {GROUPS.map(([g, l]) => (
-              <Link key={g} href={g === "all" ? "/admin/audit" : `/admin/audit?group=${g}`} className={cn("mr-3 inline-block py-1 underline-offset-2 hover:underline", group === g && "font-semibold text-foreground underline")}>
-                {l}
-              </Link>
-            ))}
+            <span className="mt-1 flex flex-wrap gap-2">
+              {GROUPS.map(([g, l]) => (
+                <Link
+                  key={g}
+                  href={g === "all" ? "/admin/audit" : `/admin/audit?group=${g}`}
+                  aria-current={group === g ? "page" : undefined}
+                  className={cn("inline-flex h-9 items-center rounded-full border px-3.5", group === g ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:text-foreground")}
+                >
+                  {l}
+                </Link>
+              ))}
+            </span>
           </CardDescription>
         </CardHeader>
         <CardContent>

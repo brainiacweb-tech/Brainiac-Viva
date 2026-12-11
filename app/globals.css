@@ -174,3 +174,82 @@
 .safe-bottom {
   padding-bottom: max(env(safe-area-inset-bottom), 0.5rem);
 }
+
+/* Tables that turn into labelled cards on phones (admin pages).
+   Mark the table with .stack-table and each <td> with data-label="…",
+   data-stack="title" (the row's heading), "check" (row checkbox) or "actions". */
+@media (max-width: 767.98px) {
+  .stack-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .stack-table,
+  .stack-table tbody {
+    display: block;
+    width: 100%;
+  }
+  .stack-table tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    border: 0;
+  }
+  .stack-table tbody > tr {
+    position: relative;
+    display: block;
+    border: 1px solid var(--border);
+    border-radius: 0.875rem;
+    background: var(--card);
+    padding: 0.5rem 0;
+  }
+  .stack-table td {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    min-width: 0;
+    padding: 0.4rem 1rem !important;
+    text-align: right !important;
+    overflow-wrap: anywhere;
+  }
+  .stack-table td[data-label]::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    padding-top: 0.125rem;
+    font-size: 0.75rem;
+    color: var(--muted-foreground);
+    text-align: left;
+  }
+  .stack-table td[data-label] > * {
+    min-width: 0;
+  }
+  .stack-table td[data-stack="title"] {
+    display: block;
+    padding-top: 0.5rem !important;
+    padding-right: 3rem !important;
+    padding-bottom: 0.5rem !important;
+    margin-bottom: 0.25rem;
+    border-bottom: 1px solid var(--border);
+    text-align: left !important;
+  }
+  .stack-table td[data-stack="check"] {
+    position: absolute;
+    top: 0.85rem;
+    right: 0.25rem;
+    padding: 0 0.75rem !important;
+  }
+  .stack-table td[data-stack="actions"] {
+    justify-content: flex-end;
+  }
+  .stack-table td[data-stack="actions"]:empty {
+    display: none;
+  }
+  .stack-table td[colspan] {
+    display: block;
+    text-align: center !important;
+  }
+}

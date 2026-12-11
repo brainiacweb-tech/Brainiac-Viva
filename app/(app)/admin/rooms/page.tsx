@@ -48,7 +48,7 @@ export default async function AdminRoomsPage() {
             <p className="text-small text-muted-foreground">No lecturer has created a room yet.</p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[760px] text-small">
+              <table className="stack-table w-full text-small md:min-w-[760px]">
                 <thead className="text-left text-muted-foreground">
                   <tr>
                     <th scope="col" className="py-2 font-medium">Room</th>
@@ -67,24 +67,26 @@ export default async function AdminRoomsPage() {
                     const id = r.id as string;
                     return (
                       <tr key={id}>
-                        <td className="py-2.5">
+                        <td data-stack="title" className="py-2.5">
                           <p className="font-medium">{r.name as string}</p>
                           <p className="font-mono text-xs text-muted-foreground">{r.join_code as string}</p>
                         </td>
-                        <td className="py-2.5">
+                        <td data-label="Lecturer" className="py-2.5">
                           <Link href={`/admin/users/${r.lecturer_id}`} className="underline-offset-2 hover:underline">
                             {l?.full_name ?? l?.email ?? "Unknown"}
                           </Link>
                         </td>
-                        <td className="py-2.5 text-right tabular-nums">
-                          {mem.get(id) ?? 0}
-                          <span className="block text-xs text-muted-foreground">{sharing.get(id) ?? 0} sharing</span>
+                        <td data-label="Members" className="py-2.5 text-right tabular-nums">
+                          <span>
+                            {mem.get(id) ?? 0}
+                            <span className="block text-xs text-muted-foreground">{sharing.get(id) ?? 0} sharing</span>
+                          </span>
                         </td>
-                        <td className="py-2.5 text-right tabular-nums">{sess.get(id) ?? 0}</td>
-                        <td className="py-2.5 text-right tabular-nums">{graded.get(id) ?? 0}</td>
-                        <td className="py-2.5 text-right tabular-nums">{qs.get(id) ?? 0}</td>
-                        <td className="py-2.5 text-xs text-muted-foreground">{fmtDate(r.created_at as string)}</td>
-                        <td className="py-2.5 text-right">
+                        <td data-label="Defenses" className="py-2.5 text-right tabular-nums">{sess.get(id) ?? 0}</td>
+                        <td data-label="Graded" className="py-2.5 text-right tabular-nums">{graded.get(id) ?? 0}</td>
+                        <td data-label="Own questions" className="py-2.5 text-right tabular-nums">{qs.get(id) ?? 0}</td>
+                        <td data-label="Created" className="py-2.5 text-xs text-muted-foreground">{fmtDate(r.created_at as string)}</td>
+                        <td data-stack="actions" className="py-2.5 text-right">
                           <DeleteRoomButton id={id} name={r.name as string} />
                         </td>
                       </tr>

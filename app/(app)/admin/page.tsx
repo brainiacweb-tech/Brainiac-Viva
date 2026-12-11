@@ -77,8 +77,8 @@ export default async function AdminOverviewPage() {
               {(recentRes.data ?? []).map((u) => (
                 <li key={u.id as string} className="flex items-center justify-between gap-3 py-2.5 text-small">
                   <span className="min-w-0">
-                    <span className="block truncate font-medium">{(u.full_name as string | null) ?? "Unnamed"}</span>
-                    <span className="block truncate text-xs text-muted-foreground">{u.email as string}</span>
+                    <span className="block font-medium [overflow-wrap:anywhere]">{(u.full_name as string | null) ?? "Unnamed"}</span>
+                    <span className="block text-xs text-muted-foreground [overflow-wrap:anywhere]">{u.email as string}</span>
                   </span>
                   <span className="shrink-0 rounded-full bg-secondary px-2.5 py-0.5 text-xs capitalize">{(u.role as string | null) ?? "onboarding"}</span>
                 </li>

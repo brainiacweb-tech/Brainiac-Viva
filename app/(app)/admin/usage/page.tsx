@@ -37,14 +37,14 @@ export default async function AdminUsagePage() {
         </CardContent>
       </Card>
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <BucketTable title="By feature" rows={u.byKind.map(([key, b]) => ({ key: kindLabel(key), ...b }))} total={u.total.cost} />
         <BucketTable title="By model" rows={u.byModel.map(([key, b]) => ({ key, ...b }))} total={u.total.cost} />
         <BucketTable title="Top users by cost" rows={u.topUsers.map((t) => ({ key: t.name, calls: t.calls, inTok: t.inTok, outTok: t.outTok, cost: t.cost }))} total={u.total.cost} />
         <Card>
           <CardHeader>
             <CardTitle className="text-body">Daily limits per user</CardTitle>
-            <CardDescription>For free accounts; Pro accounts get 4x. Set in lib/limits.ts.</CardDescription>
+            <CardDescription>For free accounts; Pro accounts get 4x. Scale them up or down on the Platform page.</CardDescription>
           </CardHeader>
           <CardContent>
             <ul className="divide-y text-small">
@@ -97,7 +97,7 @@ function BucketTable({ title, rows, total }: { title: string; rows: (Bucket & { 
             <tbody className="divide-y">
               {rows.map((r) => (
                 <tr key={r.key}>
-                  <td className="max-w-40 truncate py-1.5">{r.key}</td>
+                  <td className="py-1.5 pr-3 [overflow-wrap:anywhere]">{r.key}</td>
                   <td className="py-1.5 text-right tabular-nums">{r.calls}</td>
                   <td className="py-1.5 text-right tabular-nums">{money(r.cost)}</td>
                   <td className="py-1.5 text-right tabular-nums">{total ? Math.round((100 * r.cost) / total) : 0}%</td>

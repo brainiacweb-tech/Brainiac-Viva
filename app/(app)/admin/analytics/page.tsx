@@ -152,7 +152,7 @@ export default async function AdminAnalyticsPage() {
         </CardContent>
       </Card>
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <BarList title="Student journey" rows={funnel} />
         <BarList title="Score spread" rows={scoreBands} empty="No verdicts yet." />
         <BarList title="Weakest criteria (average score)" rows={criteria} empty="No verdicts yet." />

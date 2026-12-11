@@ -145,8 +145,8 @@ export function UsersTable({ rows }: { rows: AdminUserRow[] }) {
       {note && <Alert tone="success">{note}</Alert>}
       {error && <Alert tone="error">{error}</Alert>}
 
-      <div className="overflow-x-auto rounded-xl border">
-        <table className="w-full min-w-[860px] text-small">
+      <div className="md:overflow-x-auto md:rounded-xl md:border">
+        <table className="stack-table w-full text-small md:min-w-[860px]">
           <thead className="bg-secondary/60 text-left text-muted-foreground">
             <tr>
               <th scope="col" className="w-10 px-3 py-2">
@@ -172,12 +172,12 @@ export function UsersTable({ rows }: { rows: AdminUserRow[] }) {
               const locked = r.role === "admin";
               return (
                 <tr key={r.id} className={cn("bg-card align-top", r.suspended && "opacity-70")}>
-                  <td className="px-3 py-3">
+                  <td data-stack="check" className="px-3 py-3">
                     {!locked && (
                       <input type="checkbox" className="size-4 accent-[var(--primary)]" checked={selected.has(r.id)} onChange={() => toggle(r.id)} aria-label={`Select ${r.name}`} />
                     )}
                   </td>
-                  <td className="px-3 py-2.5">
+                  <td data-stack="title" className="px-3 py-2.5">
                     <p className="font-medium">
                       <Link href={`/admin/users/${r.id}`} className="underline-offset-2 hover:underline">
                         {r.name}
@@ -191,7 +191,7 @@ export function UsersTable({ rows }: { rows: AdminUserRow[] }) {
                     </p>
                     <p className="text-xs text-muted-foreground">{r.email}</p>
                   </td>
-                  <td className="px-3 py-2.5">
+                  <td data-label="Role" className="px-3 py-2.5">
                     {locked || !r.role ? (
                       <span className={cn("rounded-full px-2.5 py-0.5 text-xs", locked ? "bg-primary text-primary-foreground" : "bg-secondary")}>{locked ? "Admin" : "Onboarding"}</span>
                     ) : (
@@ -234,13 +234,15 @@ export function UsersTable({ rows }: { rows: AdminUserRow[] }) {
                       </div>
                     )}
                   </td>
-                  <td className="px-3 py-2.5">
-                    <p>{r.institution ?? "–"}</p>
-                    {r.department && <p className="text-xs text-muted-foreground">{r.department}</p>}
+                  <td data-label="Institution" className="px-3 py-2.5">
+                    <div>
+                      <p>{r.institution ?? "–"}</p>
+                      {r.department && <p className="text-xs text-muted-foreground">{r.department}</p>}
+                    </div>
                   </td>
-                  <td className="px-3 py-2.5 text-right tabular-nums">{r.sessions}</td>
-                  <td className="px-3 py-2.5 text-right tabular-nums">{r.bestScore ?? "–"}</td>
-                  <td className="px-3 py-2.5">
+                  <td data-label="Defenses" className="px-3 py-2.5 text-right tabular-nums">{r.sessions}</td>
+                  <td data-label="Best score" className="px-3 py-2.5 text-right tabular-nums">{r.bestScore ?? "–"}</td>
+                  <td data-label="Plan" className="px-3 py-2.5">
                     {locked ? (
                       <span className="text-xs text-muted-foreground">Unlimited</span>
                     ) : (
@@ -256,7 +258,7 @@ export function UsersTable({ rows }: { rows: AdminUserRow[] }) {
                       </Button>
                     )}
                   </td>
-                  <td className="px-3 py-2.5 text-xs text-muted-foreground">{new Date(r.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</td>
+                  <td data-label="Joined" className="whitespace-nowrap px-3 py-2.5 text-xs text-muted-foreground">{new Date(r.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</td>
                 </tr>
               );
             })}

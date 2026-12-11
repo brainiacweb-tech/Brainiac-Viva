@@ -49,7 +49,7 @@ export function AnnouncementsManager({ items }: { items: AnnouncementItem[] }) {
   const live = (a: AnnouncementItem) => a.active && (!a.endsAt || new Date(a.endsAt) > new Date());
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[380px_1fr]">
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[380px_minmax(0,1fr)]">
       <Card className="h-fit">
         <CardHeader>
           <CardTitle className="text-body">New announcement</CardTitle>
@@ -63,7 +63,7 @@ export function AnnouncementsManager({ items }: { items: AnnouncementItem[] }) {
             <Label htmlFor="a-body">Message (optional)</Label>
             <Textarea id="a-body" rows={3} maxLength={600} value={body} onChange={(e) => setBody(e.target.value)} />
           </div>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-2">
             <div className="space-y-1.5">
               <Label htmlFor="a-tone">Style</Label>
               <NativeSelect id="a-tone" value={tone} onChange={(e) => setTone(e.target.value as Tone)}>

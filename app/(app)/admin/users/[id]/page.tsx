@@ -73,14 +73,14 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
         <Stat icon={Bot} label="AI cost (all time)" value={money(aiCost)} sub={`${usage?.length ?? 0} AI calls · active ${ago(lastActive)}`} />
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-[1fr_340px]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-5">
           <Card>
             <CardHeader>
               <CardTitle className="text-body">Profile</CardTitle>
             </CardHeader>
             <CardContent>
-              <dl className="grid gap-x-6 gap-y-3 text-small sm:grid-cols-2">
+              <dl className="grid grid-cols-1 gap-x-6 gap-y-3 text-small sm:grid-cols-2">
                 <Row k="Institution" v={(p.institutions as unknown as { name: string } | null)?.name ?? (typedInstitution ? `${typedInstitution} (typed in)` : "–")} />
                 <Row k="Department" v={(p.department as string | null) ?? "–"} />
                 <Row k="Programme" v={(p.programme as string | null) ?? "–"} />
@@ -100,7 +100,7 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
                 <p className="text-small text-muted-foreground">No mock defenses yet.</p>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[480px] text-small">
+                  <table className="stack-table w-full text-small md:min-w-[480px]">
                     <thead className="text-left text-muted-foreground">
                       <tr>
                         <th scope="col" className="py-1.5 font-medium">Started</th>
@@ -114,12 +114,12 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
                         const v = (s.verdicts as unknown as { score: number; grade: string }[] | null)?.[0];
                         return (
                           <tr key={s.id as string}>
-                            <td className="py-2">{fmtDate(s.started_at as string, true)}</td>
-                            <td className="py-2 capitalize">
+                            <td data-stack="title" className="py-2">{fmtDate(s.started_at as string, true)}</td>
+                            <td data-label="Setup" className="py-2 capitalize">
                               {s.strictness as string} · {s.length as string} · {s.mode as string}
                             </td>
-                            <td className="py-2 capitalize">{s.status as string}</td>
-                            <td className="py-2 text-right tabular-nums">{v ? `${v.score} (${v.grade})` : "–"}</td>
+                            <td data-label="Status" className="py-2 capitalize">{s.status as string}</td>
+                            <td data-label="Score" className="py-2 text-right tabular-nums">{v ? `${v.score} (${v.grade})` : "–"}</td>
                           </tr>
                         );
                       })}
@@ -130,7 +130,7 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
             </CardContent>
           </Card>
 
-          <div className="grid gap-5 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-body">

@@ -51,7 +51,7 @@ export function AppShell({ nav, user, children }: Props) {
     .toUpperCase();
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[260px_1fr]">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[260px_minmax(0,1fr)]">
       {/* Desktop sidebar */}
       <aside className="sticky top-0 hidden h-dvh flex-col border-r bg-card/60 px-4 py-5 lg:flex">
         <Logo href="/home" className="px-2" />
@@ -90,7 +90,7 @@ export function AppShell({ nav, user, children }: Props) {
         </div>
       </aside>
 
-      <div className="flex min-h-dvh flex-col">
+      <div className="flex min-h-dvh min-w-0 flex-col">
         {/* Mobile top bar */}
         <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b bg-background/85 px-4 backdrop-blur lg:hidden">
           <Logo href="/home" />
@@ -105,7 +105,7 @@ export function AppShell({ nav, user, children }: Props) {
           </div>
         </header>
 
-        <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4 pb-28 pt-6 sm:px-6 lg:pb-12 lg:pt-10">
+        <main id="main" className="mx-auto w-full min-w-0 max-w-5xl flex-1 has-[[data-wide]]:max-w-7xl px-4 pb-28 pt-6 sm:px-6 lg:pb-12 lg:pt-10">
           {children}
         </main>
 

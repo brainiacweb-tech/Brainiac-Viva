@@ -30,7 +30,7 @@ export function InstitutionsManager({ institutions, suggestions }: { institution
     });
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[1fr_340px]">
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
       <Card>
         <CardHeader>
           <CardTitle className="text-body">{institutions.length} institutions</CardTitle>
@@ -52,7 +52,7 @@ export function InstitutionsManager({ institutions, suggestions }: { institution
               ) : (
                 <li key={i.id} className="flex items-center gap-2 py-2 text-small">
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-medium">{i.name}</span>
+                    <span className="block font-medium [overflow-wrap:anywhere]">{i.name}</span>
                     <span className="text-xs text-muted-foreground">
                       {i.country} · {i.users} user{i.users === 1 ? "" : "s"}
                     </span>

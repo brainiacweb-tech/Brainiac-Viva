@@ -82,7 +82,7 @@ export default async function AdminSystemPage() {
         <p className="font-medium">{worst === "ok" ? "All systems normal." : worst === "warn" ? "Working, with things to look at." : "Something needs fixing now."}</p>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
         <Card>
           <CardHeader>
             <CardTitle className="text-body">Checks</CardTitle>

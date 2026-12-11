@@ -34,8 +34,8 @@ export function BarList({ title, rows, format = (n) => String(n), empty = "Nothi
             {rows.map((r) => (
               <li key={r.label} className="text-small">
                 <div className="mb-1 flex justify-between gap-3">
-                  <span className="truncate">{r.label}</span>
-                  <span className="tabular-nums text-muted-foreground">{format(r.value)}</span>
+                  <span className="min-w-0 break-words">{r.label}</span>
+                  <span className="shrink-0 tabular-nums text-muted-foreground">{format(r.value)}</span>
                 </div>
                 <div className="h-2 rounded-full bg-secondary" aria-hidden>
                   <div className="h-2 rounded-full bg-accent" style={{ width: `${Math.max(2, (100 * r.value) / max)}%` }} />
