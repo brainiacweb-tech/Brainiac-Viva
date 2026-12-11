@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { CalendarDays, FolderOpen, Plus, ShieldCheck } from "lucide-react";
 import { AnalysisPanel } from "@/components/project/analysis-panel";
 import { DangerZone } from "@/components/project/danger-zone";
@@ -25,25 +26,15 @@ import { createClient } from "@/lib/supabase/server";
 export const metadata: Metadata = { title: "My Project" };
 export const maxDuration = 120; // document parsing runs in this route's server actions
 
-export default async function ProjectPage({ searchParams }: { searchParams: Promise<{ code?: string }> }) {
-  const { code } = await searchParams;
-  const { userId, profile } = await requireProfile();
+export default async function ProjectPage({ searchParams }: { searchParams: Promise<{ code?: string; analyse?: string }> }) {
+  const { code, analyse } = await searchParams;
+  const { userId } = await requireProfile();
   const supabase = await createClient();
   const { current, projects } = await getCurrentProject(supabase, userId);
 
-  if (!current) {
-    return (
-      <>
-        <PageHeader icon={FolderOpen} title="Set up your project" description="Tell us what you're defending. You can edit all of this later." />
-        <Card className="max-w-2xl">
-          <CardContent className="pt-5 sm:pt-6">
-            <ProjectForm defaultLevel={profile.level} defaultDepartment={profile.programme ?? profile.department} />
-          </CardContent>
-        </Card>
-        <PrivacyNote />
-      </>
-    );
-  }
+  // Setup lives on its own page: it creates the project mid-flow, and the refresh that follows would swap this page
+  // to the project view before the student has checked the details.
+  if (!current) redirect("/project/new");
 
   const docs = await listDocuments(supabase, current.id);
   const [{ data: stats }, { data: ownerRows }, progress, { data: roomRows }, { data: commentRows }] = await Promise.all([
@@ -103,7 +94,7 @@ export default async function ProjectPage({ searchParams }: { searchParams: Prom
               <Uploader projectId={current.id} />
             </CardContent>
           </Card>
-          <AnalysisPanel projectId={current.id} analysis={current.analysis} status={current.status} hasDocs={docs.length > 0} />
+          <AnalysisPanel projectId={current.id} analysis={current.analysis} status={current.status} hasDocs={docs.length > 0} autoStart={analyse === "1"} />
         </div>
 
         <aside className="space-y-6">

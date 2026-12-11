@@ -46,7 +46,9 @@ export function errorInfo(err: unknown): { status: number; message: string } {
           : "The AI panel is busy right now. Please try again in a moment.";
     return { status: err.code === "refusal" ? 422 : 503, message };
   }
-  console.error("[api]", err instanceof Error ? err.message : "unknown error");
+  // Supabase errors are plain objects, not Error instances: log their code and message too.
+  const e = err as { message?: unknown; code?: unknown } | null;
+  console.error("[api]", err instanceof Error ? err.message : typeof e?.message === "string" ? `${String(e.code ?? "")} ${e.message}`.trim() : "unknown error");
   return { status: 500, message: "Something went wrong on our side. Please try again." };
 }
 

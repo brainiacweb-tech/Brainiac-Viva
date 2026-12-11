@@ -1,4 +1,5 @@
 import { inAppBrowser } from "@/lib/in-app-browser";
+import { frontMatter, titleFromFileName } from "@/lib/ai/prompts/projectDetails";
 import { describe, expect, it } from "vitest";
 import { suggestOwners } from "@/lib/group";
 import { speechMetrics } from "@/lib/speech-metrics";
@@ -84,5 +85,22 @@ describe("inAppBrowser", () => {
     expect(inAppBrowser(chromeAndroid).inApp).toBe(false);
     expect(inAppBrowser(safariIos).inApp).toBe(false);
     expect(inAppBrowser(null).inApp).toBe(false);
+  });
+});
+
+describe("project details helpers", () => {
+  it("makes a readable title from a file name", () => {
+    expect(titleFromFileName("final_thesis-v3 (1).pdf")).toBe("Final thesis v3");
+    expect(titleFromFileName("KUSI_PROJECT_WORK.docx")).toBe("KUSI PROJECT WORK");
+    expect(titleFromFileName("a.pdf")).toBe("My project");
+  });
+  it("sends the opening pages, and the abstract when it sits further in", () => {
+    const short = "Title page\nAbstract\nWe built an app.";
+    expect(frontMatter(short)).toBe(short);
+    const long = `Title page\n${"x".repeat(30_000)}\nAbstract\nWe built an app.`;
+    const out = frontMatter(long);
+    expect(out.startsWith("Title page")).toBe(true);
+    expect(out).toContain("Abstract\nWe built an app.");
+    expect(out.length).toBeLessThan(30_000);
   });
 });

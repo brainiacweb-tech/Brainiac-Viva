@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, BrainCircuit, CircleHelp, FlaskConical, ListChecks, Loader2, RefreshCw, Sparkles, Target } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
@@ -27,7 +27,20 @@ const WAITING = [
   "Spotting the weak points before the panel does…",
 ];
 
-export function AnalysisPanel({ projectId, analysis, status, hasDocs }: { projectId: string; analysis: Analysis | null; status: string; hasDocs: boolean }) {
+export function AnalysisPanel({
+  projectId,
+  analysis,
+  status,
+  hasDocs,
+  autoStart = false,
+}: {
+  projectId: string;
+  analysis: Analysis | null;
+  status: string;
+  hasDocs: boolean;
+  /** Start the analysis on arrival (the upload-first setup sends students here with ?analyse=1). */
+  autoStart?: boolean;
+}) {
   const router = useRouter();
   const [running, setRunning] = useState(status === "analysing");
   const [error, setError] = useState<string | null>(null);
@@ -53,6 +66,16 @@ export function AnalysisPanel({ projectId, analysis, status, hasDocs }: { projec
       setRunning(false);
     }
   }
+
+  const autoStarted = useRef(false);
+  useEffect(() => {
+    if (!autoStart || autoStarted.current) return;
+    autoStarted.current = true;
+    // Drop ?analyse=1 so a refresh or a shared link doesn't start another run.
+    window.history.replaceState(null, "", window.location.pathname);
+    if (hasDocs && !analysis && status !== "analysing") void run();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoStart]);
 
   if (running) {
     return (

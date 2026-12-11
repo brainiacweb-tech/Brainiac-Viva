@@ -2,19 +2,11 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, FileUp, Loader2 } from "lucide-react";
-import { registerDocument } from "@/app/(app)/project/actions";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
-import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
-
-const MAX = 25 * 1024 * 1024;
-const TYPES: Record<string, string> = {
-  pdf: "application/pdf",
-  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-  pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-};
+import { checkFile, uploadToProject } from "./upload-file";
 
 type Phase = { step: "idle" } | { step: "uploading"; name: string } | { step: "parsing"; name: string } | { step: "done"; name: string; pages: number; chapters: number } | { step: "error"; message: string };
 
@@ -27,19 +19,13 @@ export function Uploader({ projectId }: { projectId: string }) {
   const busy = phase.step === "uploading" || phase.step === "parsing";
 
   async function handle(file: File) {
-    const ext = file.name.toLowerCase().split(".").pop() ?? "";
-    if (!TYPES[ext]) return setPhase({ step: "error", message: "Use a PDF, Word (.docx) or PowerPoint (.pptx) file." });
-    if (file.size > MAX) return setPhase({ step: "error", message: "That file is over 25 MB. Compress images or split it, then try again." });
+    const problem = checkFile(file);
+    if (problem) return setPhase({ step: "error", message: problem });
 
     setPhase({ step: "uploading", name: file.name });
-    const path = `${projectId}/${crypto.randomUUID()}.${ext}`;
-    const { error } = await createClient().storage.from("documents").upload(path, file, { contentType: TYPES[ext], upsert: false });
-    if (error) return setPhase({ step: "error", message: "Upload failed. Check your connection and try again." });
-
-    setPhase({ step: "parsing", name: file.name });
-    const res = await registerDocument({ projectId, storagePath: path, fileName: file.name.slice(0, 200), kind: ext === "pptx" ? "slides" : kind });
+    const res = await uploadToProject(projectId, file, kind, () => setPhase({ step: "parsing", name: file.name }));
     if (!res.ok) return setPhase({ step: "error", message: res.error });
-    setPhase({ step: "done", name: file.name, pages: res.data!.pages, chapters: res.data!.chapters });
+    setPhase({ step: "done", name: file.name, pages: res.pages, chapters: res.chapters });
     router.refresh();
   }
 

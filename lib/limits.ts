@@ -12,6 +12,7 @@ export const DAILY_CAPS: Record<AiKind, number> = {
   live_questions: 60,
   slide_review: 6,
   pitch_feedback: 30,
+  project_details: 20,
 };
 const PRO_MULTIPLIER = 4;
 

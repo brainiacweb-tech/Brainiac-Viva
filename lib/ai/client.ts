@@ -17,7 +17,8 @@ export type AiKind =
   | "live_grading"
   | "live_questions"
   | "slide_review"
-  | "pitch_feedback";
+  | "pitch_feedback"
+  | "project_details";
 
 type Effort = "low" | "medium" | "high";
 

@@ -2,7 +2,16 @@
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { z } from "zod";
+import { callStructured, MODELS, textBlock } from "@/lib/ai/client";
+import {
+  mockProjectDetails,
+  ProjectDetailsSchema,
+  projectDetailsSystem,
+  projectDetailsUserMessage,
+  titleFromFileName,
+} from "@/lib/ai/prompts/projectDetails";
 import { actionError, HttpError, requireApiUser, type ActionResult } from "@/lib/api";
+import { assertDailyCap, rateLimit } from "@/lib/limits";
 import { CURRENT_PROJECT_COOKIE } from "@/lib/data/projects";
 import { MAX_UPLOAD_BYTES, parseDocument, sniffExt } from "@/lib/docs/parse";
 
@@ -23,20 +32,27 @@ function formToObject(form: FormData) {
   return Object.fromEntries([...form.entries()].map(([k, v]) => [k, typeof v === "string" ? v : ""]));
 }
 
+type ApiUser = Awaited<ReturnType<typeof requireApiUser>>;
+
+/** Inserts the project, makes it the current one, and refreshes the app shell. */
+async function insertProject({ supabase, userId, profile }: ApiUser, input: z.infer<typeof ProjectInput>) {
+  if (profile.role !== "student" && profile.role !== "admin") throw new HttpError(403, "Projects are for student accounts.");
+  const { data, error } = await supabase
+    .from("projects")
+    .insert({ ...input, owner_id: userId })
+    .select("id")
+    .single();
+  if (error) throw error;
+  (await cookies()).set(CURRENT_PROJECT_COOKIE, data.id, { path: "/", sameSite: "lax", maxAge: 60 * 60 * 24 * 365 });
+  revalidatePath("/", "layout");
+  return data.id as string;
+}
+
 export async function createProject(_: unknown, form: FormData): Promise<ActionResult<{ id: string }>> {
   try {
-    const { supabase, userId, profile } = await requireApiUser();
-    if (profile.role !== "student" && profile.role !== "admin") throw new HttpError(403, "Projects are for student accounts.");
-    const input = ProjectInput.parse({ ...formToObject(form), level: form.get("level") || profile.level || null });
-    const { data, error } = await supabase
-      .from("projects")
-      .insert({ ...input, owner_id: userId })
-      .select("id")
-      .single();
-    if (error) throw error;
-    (await cookies()).set(CURRENT_PROJECT_COOKIE, data.id, { path: "/", sameSite: "lax", maxAge: 60 * 60 * 24 * 365 });
-    revalidatePath("/", "layout");
-    return { ok: true, data: { id: data.id } };
+    const user = await requireApiUser();
+    const input = ProjectInput.parse({ ...formToObject(form), level: form.get("level") || user.profile.level || null });
+    return { ok: true, data: { id: await insertProject(user, input) } };
   } catch (err) {
     if (err instanceof z.ZodError) return { ok: false, error: err.issues[0]?.message ?? "Check the form." };
     return actionError(err);
@@ -153,6 +169,89 @@ export async function deleteDocument(documentId: string): Promise<ActionResult> 
     if (error) throw error;
     revalidatePath("/project");
     return { ok: true };
+  } catch (err) {
+    return actionError(err);
+  }
+}
+
+/**
+ * Upload-first setup, step 1: a project the uploaded file can live in (storage paths start with the project id).
+ * The title comes from the file name until extractProjectDetails reads the real one.
+ */
+export async function startProjectFromUpload(fileName: string): Promise<ActionResult<{ id: string }>> {
+  try {
+    const user = await requireApiUser();
+    const input = ProjectInput.parse({
+      title: titleFromFileName(z.string().max(300).parse(fileName)),
+      department: user.profile.programme ?? user.profile.department ?? undefined,
+      level: user.profile.level ?? null,
+    });
+    return { ok: true, data: { id: await insertProject(user, input) } };
+  } catch (err) {
+    return actionError(err);
+  }
+}
+
+export type ExtractedDetails = { title: string; department: string | null; level: string | null; abstract: string | null; found: boolean };
+
+/**
+ * Upload-first setup, step 2: reads the title page and abstract of the project's first report and saves what it
+ * finds. Copied from the document, never written. Fields it can't find keep their current value.
+ */
+export async function extractProjectDetails(projectId: string): Promise<ActionResult<ExtractedDetails>> {
+  try {
+    const { supabase, userId, profile } = await requireApiUser();
+    const id = uuid.parse(projectId);
+    rateLimit(`project-details:${userId}`, 5);
+    await assertDailyCap(userId, "project_details", profile.is_pro);
+
+    const [{ data: project }, { data: doc }] = await Promise.all([
+      supabase.from("projects").select("title, department, level, abstract").eq("id", id).maybeSingle(),
+      supabase
+        .from("documents")
+        .select("file_name, parsed_text")
+        .eq("project_id", id)
+        .neq("kind", "slides")
+        .order("created_at", { ascending: true })
+        .limit(1)
+        .maybeSingle(),
+    ]);
+    if (!project) throw new HttpError(404, "Project not found.");
+    const current = {
+      title: project.title as string,
+      department: (project.department as string | null) ?? null,
+      level: (project.level as string | null) ?? null,
+      abstract: (project.abstract as string | null) ?? null,
+    };
+    if (!doc?.parsed_text) return { ok: true, data: { ...current, found: false } };
+
+    const { data: found } = await callStructured({
+      kind: "project_details",
+      model: MODELS.fast,
+      system: [textBlock(projectDetailsSystem())],
+      messages: [{ role: "user", content: projectDetailsUserMessage(doc.file_name as string, doc.parsed_text as string) }],
+      schema: ProjectDetailsSchema,
+      maxTokens: 3000,
+      effort: "low",
+      userId,
+      mock: mockProjectDetails,
+    });
+
+    const clean = (v: string | null, max: number) => {
+      const t = v?.replace(/[ \t]+\n/g, "\n").trim();
+      return t ? t.slice(0, max) : null;
+    };
+    const title = clean(found.title, 300);
+    const next = {
+      title: title && title.length >= 3 ? title : current.title,
+      department: clean(found.department, 160) ?? current.department,
+      level: found.level ?? current.level,
+      abstract: clean(found.abstract, 6000) ?? current.abstract,
+    };
+    const { error } = await supabase.from("projects").update(next).eq("id", id);
+    if (error) throw error;
+    revalidatePath("/", "layout");
+    return { ok: true, data: { ...next, found: Boolean(title || found.abstract || found.department || found.level) } };
   } catch (err) {
     return actionError(err);
   }

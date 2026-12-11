@@ -1,5 +1,5 @@
 "use client";
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, Save, Sparkles } from "lucide-react";
 import { createProject, updateProject } from "@/app/(app)/project/actions";
@@ -22,7 +22,17 @@ interface Initial {
   abstract?: string | null;
 }
 
-export function ProjectForm({ initial, defaultLevel, defaultDepartment }: { initial?: Initial; defaultLevel?: string | null; defaultDepartment?: string | null }) {
+interface Props {
+  initial?: Initial;
+  defaultLevel?: string | null;
+  defaultDepartment?: string | null;
+  /** Replaces the default button label ("Create project" / "Save changes"). */
+  submitLabel?: string;
+  /** Called after a successful save instead of the default behaviour. */
+  onSaved?: () => void;
+}
+
+export function ProjectForm({ initial, defaultLevel, defaultDepartment, submitLabel, onSaved }: Props) {
   const router = useRouter();
   const editing = Boolean(initial?.id);
   const action = editing ? updateProject.bind(null, initial!.id!) : createProject;
@@ -31,8 +41,13 @@ export function ProjectForm({ initial, defaultLevel, defaultDepartment }: { init
     undefined,
   );
 
+  // A ref, so an inline onSaved doesn't re-run the effect (and navigate again) on every render.
+  const onSavedRef = useRef(onSaved);
+  onSavedRef.current = onSaved;
   useEffect(() => {
-    if (state?.ok && !editing) router.push("/project");
+    if (!state?.ok) return;
+    if (onSavedRef.current) onSavedRef.current();
+    else if (!editing) router.push("/project");
   }, [state, editing, router]);
 
   return (
@@ -66,10 +81,10 @@ export function ProjectForm({ initial, defaultLevel, defaultDepartment }: { init
         <Textarea id="abstract" name="abstract" maxLength={6000} rows={5} defaultValue={initial?.abstract ?? ""} placeholder="Paste your abstract. It helps the panel even before you upload chapters." />
       </div>
       {state && !state.ok && <Alert tone="error">{state.error}</Alert>}
-      {state?.ok && editing && <Alert tone="success">Saved.</Alert>}
+      {state?.ok && editing && !onSaved && <Alert tone="success">Saved.</Alert>}
       <Button type="submit" disabled={pending} className="w-full sm:w-auto">
         {pending ? <Loader2 className="animate-spin" /> : editing ? <Save /> : <Sparkles />}
-        {editing ? "Save changes" : "Create project"}
+        {submitLabel ?? (editing ? "Save changes" : "Create project")}
       </Button>
     </form>
   );
