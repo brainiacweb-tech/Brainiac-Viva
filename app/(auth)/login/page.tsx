@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { headers } from "next/headers";
 import { ShieldCheck } from "lucide-react";
 import { GoogleButton } from "@/components/auth/google-button";
+import { InAppBrowserNotice } from "@/components/auth/in-app-browser-notice";
 import { Logo } from "@/components/brand/logo";
 import { PanelistAvatar } from "@/components/panel/panelist-avatar";
 import { isSupabaseConfigured } from "@/lib/env";
+import { inAppBrowser } from "@/lib/in-app-browser";
 import { safeNext } from "@/lib/safe-redirect";
 
 export const metadata: Metadata = { title: "Sign in" };
@@ -19,6 +22,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const next = safeNext(sp.next);
   const error = sp.error ? (ERRORS[sp.error] ?? ERRORS.failed) : null;
   const configured = isSupabaseConfigured();
+  const browser = inAppBrowser((await headers()).get("user-agent"));
 
   return (
     <main id="main" className="hall-bg flex min-h-dvh flex-col items-center justify-center px-5 py-10">
@@ -41,6 +45,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             {error}
           </div>
         )}
+
+        {configured && browser.inApp && <InAppBrowserNotice android={browser.android} />}
 
         <div className="mt-8">
           {configured ? (

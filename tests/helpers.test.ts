@@ -1,3 +1,4 @@
+import { inAppBrowser } from "@/lib/in-app-browser";
 import { describe, expect, it } from "vitest";
 import { suggestOwners } from "@/lib/group";
 import { speechMetrics } from "@/lib/speech-metrics";
@@ -66,5 +67,22 @@ describe("document text", () => {
     const ch = splitChapters(text);
     expect(ch.map((c) => c.title)).toEqual(["CHAPTER ONE: INTRODUCTION", "CHAPTER THREE: METHODOLOGY"]);
     expect(text.slice(ch[1]!.start, ch[1]!.end)).toContain("12 residents");
+  });
+});
+
+describe("inAppBrowser", () => {
+  const whatsappAndroid = "Mozilla/5.0 (Linux; Android 13; SM-A135F Build/TP1A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/120.0 Mobile Safari/537.36 WhatsApp/2.24";
+  const instagramIos = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 300.0";
+  const chromeAndroid = "Mozilla/5.0 (Linux; Android 13; SM-A135F) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36";
+  const safariIos = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
+
+  it("flags embedded app browsers", () => {
+    expect(inAppBrowser(whatsappAndroid)).toEqual({ inApp: true, android: true });
+    expect(inAppBrowser(instagramIos)).toEqual({ inApp: true, android: false });
+  });
+  it("leaves real browsers alone", () => {
+    expect(inAppBrowser(chromeAndroid).inApp).toBe(false);
+    expect(inAppBrowser(safariIos).inApp).toBe(false);
+    expect(inAppBrowser(null).inApp).toBe(false);
   });
 });

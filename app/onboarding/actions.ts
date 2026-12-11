@@ -28,10 +28,11 @@ export async function completeOnboarding(_prev: OnboardingState, formData: FormD
   const v = parsed.data;
 
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+  // getClaims verifies the session locally, like the rest of the app. getUser made a network call, and any
+  // hiccup there returned no user, redirected to /login, and bounced straight back to onboarding unsaved.
+  const { data: claims } = await supabase.auth.getClaims();
+  const userId = claims?.claims?.sub;
+  if (!userId) return { error: "Your sign-in has ended. Refresh the page and sign in again." };
   if (v.role === "lecturer" && !(await getSettings()).lecturer_signups) {
     return { error: "Lecturer sign-ups are closed right now. Join as a student, or contact the Brainiac Viva team." };
   }
@@ -43,7 +44,7 @@ export async function completeOnboarding(_prev: OnboardingState, formData: FormD
     institutionId = existing?.id ?? null;
   }
 
-  const { error } = await supabase
+  const { data: saved, error } = await supabase
     .from("profiles")
     .update({
       role: v.role,
@@ -54,8 +55,10 @@ export async function completeOnboarding(_prev: OnboardingState, formData: FormD
       settings: institutionId ? {} : { institution_other: v.institutionOther },
       onboarded: true,
     })
-    .eq("id", user.id);
+    .eq("id", userId)
+    .select("id");
 
-  if (error) return { error: "We couldn't save that. Please try again." };
+  // RLS filters rows silently, so an update that touched nothing is a failure too, not a success.
+  if (error || !saved?.length) return { error: "We couldn't save that. Please try again." };
   redirect(safeNext(v.next));
 }
