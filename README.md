@@ -10,6 +10,7 @@
 
 [![Live app](https://img.shields.io/badge/live-brainiac--viva.vercel.app-6E1630?style=for-the-badge&logo=vercel&logoColor=white)](https://brainiac-viva.vercel.app)
 [![Try the demo](https://img.shields.io/badge/try_the_demo-no_sign--in-F2A900?style=for-the-badge&logoColor=black)](https://brainiac-viva.vercel.app/demo)
+[![Watch the video](https://img.shields.io/badge/watch_the_video-1:43-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/HSilEtC4kYI)
 
 ![Next.js](https://img.shields.io/badge/Next.js-15-111111?logo=nextdotjs&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
@@ -29,6 +30,7 @@
 
 **[Live app](https://brainiac-viva.vercel.app)** ·
 **[Demo](https://brainiac-viva.vercel.app/demo)** ·
+**[Video](https://youtu.be/HSilEtC4kYI)** ·
 **[User guide](https://brainiac-viva.vercel.app/guide)** ·
 **[How it works](#how-it-works)** ·
 **[Built with Claude](#built-with-claude)** ·
@@ -47,8 +49,8 @@
 <br>
 
 > [!TIP]
-> **Judges and first-time visitors:** open the **[guest demo](https://brainiac-viva.vercel.app/demo)**. No account, no upload. You face the
-> three-lecturer panel on a sample project and get a full verdict in about five minutes.
+> **Judges and first-time visitors:** watch the **[1:43 video](https://youtu.be/HSilEtC4kYI)**, then open the **[guest demo](https://brainiac-viva.vercel.app/demo)**.
+> No account, no upload. You face the three-lecturer panel on a sample project and get a full verdict in about five minutes.
 
 ---
 
@@ -130,6 +132,13 @@ never see them. Share cards show only the score, never the project.
 ---
 
 ## See it in action
+
+<div align="center">
+<a href="https://youtu.be/HSilEtC4kYI"><img src="https://img.youtube.com/vi/HSilEtC4kYI/maxresdefault.jpg" alt="Watch the Brainiac Viva demo video on YouTube" width="720"></a>
+<br><sub><b>Watch the demo (1:43):</b> upload, analysis, coaching, a real mock defense with the panel's voices, the verdict and the lecturer's room</sub>
+</div>
+
+<br>
 
 <table>
   <tr>
