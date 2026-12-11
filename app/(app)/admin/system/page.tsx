@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { CheckCircle2, CircleAlert, CircleX, HeartPulse } from "lucide-react";
 import { fmtDate } from "@/components/admin/bits";
 import { PageHeader } from "@/components/shell/page-header";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Section, SectionContent, SectionHeader, SectionTitle } from "@/components/ui/section";
 import { getSettings } from "@/lib/settings";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { cn } from "@/lib/utils";
@@ -83,11 +83,11 @@ export default async function AdminSystemPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-body">Checks</CardTitle>
-          </CardHeader>
-          <CardContent>
+        <Section>
+          <SectionHeader>
+            <SectionTitle className="text-body">Checks</SectionTitle>
+          </SectionHeader>
+          <SectionContent>
             <ul className="divide-y">
               {checks.map((c) => (
                 <li key={c.name} className="flex items-start gap-3 py-3">
@@ -99,13 +99,13 @@ export default async function AdminSystemPage() {
                 </li>
               ))}
             </ul>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-body">Data</CardTitle>
-          </CardHeader>
-          <CardContent>
+          </SectionContent>
+        </Section>
+        <Section>
+          <SectionHeader>
+            <SectionTitle className="text-body">Data</SectionTitle>
+          </SectionHeader>
+          <SectionContent>
             <dl className="space-y-2 text-small">
               <Row k="Accounts" v={String(db.value && "count" in (db.value as object) ? ((db.value as { count: number | null }).count ?? 0) : "–")} />
               <Row k="Documents" v={String(docs.data?.length ?? 0)} />
@@ -113,8 +113,8 @@ export default async function AdminSystemPage() {
               <Row k="Environment" v={process.env.VERCEL_ENV ?? process.env.NODE_ENV ?? "unknown"} />
               <Row k="Region" v={process.env.VERCEL_REGION ?? "local"} />
             </dl>
-          </CardContent>
-        </Card>
+          </SectionContent>
+        </Section>
       </div>
     </>
   );

@@ -7,7 +7,7 @@ import { RoomSettings } from "@/components/lecturer/room-settings";
 import { RoomTabs } from "@/components/lecturer/room-tabs";
 import { CopyCode } from "@/components/lecturer/copy-code";
 import { PageHeader } from "@/components/shell/page-header";
-import { Card, CardContent } from "@/components/ui/card";
+import { Section, SectionContent } from "@/components/ui/section";
 import { requireProfile } from "@/lib/auth";
 import { loadCohort, loadOwnRoom } from "@/lib/data/cohort";
 import { createClient } from "@/lib/supabase/server";
@@ -30,26 +30,26 @@ export default async function RoomPage({ params }: { params: Promise<{ id: strin
     <>
       <PageHeader icon={School} title={room.name} description="Scores appear only for students who chose to share them. You never see their documents." />
       <div className="mb-6 grid gap-3 sm:grid-cols-3">
-        <Card>
-          <CardContent className="space-y-1 p-5 sm:p-5">
+        <Section className="pt-3">
+          <SectionContent className="space-y-1">
             <p className="text-xs text-muted-foreground">Join code</p>
             <CopyCode code={room.join_code} />
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="space-y-1 p-5 sm:p-5">
+          </SectionContent>
+        </Section>
+        <Section className="pt-3">
+          <SectionContent className="space-y-1">
             <p className="text-xs text-muted-foreground">Students</p>
             <p className="font-display text-title font-semibold">
               {rows.length} <span className="text-small font-normal text-muted-foreground">({sharing.length} sharing)</span>
             </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="space-y-1 p-5 sm:p-5">
+          </SectionContent>
+        </Section>
+        <Section className="pt-3">
+          <SectionContent className="space-y-1">
             <p className="text-xs text-muted-foreground">Average readiness (sharing)</p>
             <p className="font-display text-title font-semibold">{avg === null ? "–" : `${avg}%`}</p>
-          </CardContent>
-        </Card>
+          </SectionContent>
+        </Section>
       </div>
       <RoomTabs
         tabs={[

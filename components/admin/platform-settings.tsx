@@ -7,7 +7,7 @@ import type { LucideIcon } from "lucide-react";
 import { saveSettings } from "@/app/(app)/admin/actions";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Section, SectionContent, SectionDescription, SectionHeader, SectionTitle } from "@/components/ui/section";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -36,27 +36,27 @@ export function PlatformSettings({ initial }: { initial: AppSettings }) {
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <Section icon={Wrench} title="Maintenance mode" desc="Shows a 'We'll be right back' page to everyone except admins. Use it during upgrades or incidents.">
+        <Group icon={Wrench} title="Maintenance mode" desc="Shows a 'We'll be right back' page to everyone except admins. Use it during upgrades or incidents.">
           <Toggle id="maint" label="Maintenance mode" checked={s.maintenance_mode} onChange={(v) => set("maintenance_mode", v)} danger />
           <div className="space-y-1.5">
             <Label htmlFor="maint-msg">Message shown to users</Label>
             <Textarea id="maint-msg" rows={3} maxLength={300} value={s.maintenance_message} onChange={(e) => set("maintenance_message", e.target.value)} />
           </div>
-        </Section>
+        </Group>
 
-        <Section icon={Bot} title="AI features" desc="A kill switch for every Claude call: analyses, coaching, the panel, verdicts and live grading. Use it if costs spike or the API has an outage.">
+        <Group icon={Bot} title="AI features" desc="A kill switch for every Claude call: analyses, coaching, the panel, verdicts and live grading. Use it if costs spike or the API has an outage.">
           <Toggle id="ai" label="AI features on" checked={s.ai_enabled} onChange={(v) => set("ai_enabled", v)} />
-        </Section>
+        </Group>
 
-        <Section icon={PlayCircle} title="Guest demo" desc="The no-sign-in demo defense on the landing page. Each network still gets a small daily limit.">
+        <Group icon={PlayCircle} title="Guest demo" desc="The no-sign-in demo defense on the landing page. Each network still gets a small daily limit.">
           <Toggle id="demo" label="Guest demo on" checked={s.demo_enabled} onChange={(v) => set("demo_enabled", v)} />
-        </Section>
+        </Group>
 
-        <Section icon={GraduationCap} title="Lecturer sign-ups" desc="Whether new users can request lecturer access at onboarding. Existing lecturers aren't affected.">
+        <Group icon={GraduationCap} title="Lecturer sign-ups" desc="Whether new users can request lecturer access at onboarding. Existing lecturers aren't affected.">
           <Toggle id="lect" label="Accept lecturer requests" checked={s.lecturer_signups} onChange={(v) => set("lecturer_signups", v)} />
-        </Section>
+        </Group>
 
-        <Section icon={Gauge} title="Limits" desc="Free-tier allowance and a multiplier on every daily AI limit (Pro already gets 4x on top).">
+        <Group icon={Gauge} title="Limits" desc="Free-tier allowance and a multiplier on every daily AI limit (Pro already gets 4x on top).">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="free">Free mock defenses per student</Label>
@@ -68,7 +68,7 @@ export function PlatformSettings({ initial }: { initial: AppSettings }) {
               <p className="text-xs text-muted-foreground">1 = normal, 0.5 = half, 2 = double.</p>
             </div>
           </div>
-        </Section>
+        </Group>
       </div>
 
       {/* Floats above the content only while there is something to save, so it never covers the settings otherwise. */}
@@ -93,17 +93,17 @@ export function PlatformSettings({ initial }: { initial: AppSettings }) {
   );
 }
 
-function Section({ icon: Icon, title, desc, children }: { icon: LucideIcon; title: string; desc: string; children: React.ReactNode }) {
+function Group({ icon: Icon, title, desc, children }: { icon: LucideIcon; title: string; desc: string; children: React.ReactNode }) {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-body">
+    <Section>
+      <SectionHeader>
+        <SectionTitle className="flex items-center gap-2 text-body">
           <Icon className="size-4 text-accent" aria-hidden /> {title}
-        </CardTitle>
-        <CardDescription>{desc}</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">{children}</CardContent>
-    </Card>
+        </SectionTitle>
+        <SectionDescription>{desc}</SectionDescription>
+      </SectionHeader>
+      <SectionContent className="space-y-4">{children}</SectionContent>
+    </Section>
   );
 }
 

@@ -4,7 +4,7 @@ import { Check, Pencil, Plus, Trash2, X } from "lucide-react";
 import { addInstitution, deleteInstitution, renameInstitution } from "@/app/(app)/admin/actions";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Section, SectionContent, SectionDescription, SectionHeader, SectionTitle } from "@/components/ui/section";
 import { Input } from "@/components/ui/input";
 
 interface Inst {
@@ -31,11 +31,11 @@ export function InstitutionsManager({ institutions, suggestions }: { institution
 
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-body">{institutions.length} institutions</CardTitle>
-        </CardHeader>
-        <CardContent>
+      <Section>
+        <SectionHeader>
+          <SectionTitle className="text-body">{institutions.length} institutions</SectionTitle>
+        </SectionHeader>
+        <SectionContent>
           <ul className="divide-y">
             {institutions.map((i) =>
               editing?.id === i.id ? (
@@ -76,28 +76,28 @@ export function InstitutionsManager({ institutions, suggestions }: { institution
               ),
             )}
           </ul>
-        </CardContent>
-      </Card>
+        </SectionContent>
+      </Section>
 
       <div className="space-y-5">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-body">Add an institution</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2">
+        <Section>
+          <SectionHeader>
+            <SectionTitle className="text-body">Add an institution</SectionTitle>
+          </SectionHeader>
+          <SectionContent className="space-y-2">
             <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. University of Mines and Technology" aria-label="New institution name" />
             <Input value={country} onChange={(e) => setCountry(e.target.value)} aria-label="Country" />
             <Button disabled={pending || name.trim().length < 3} onClick={() => run(() => addInstitution(name, country), () => setName(""))}>
               <Plus /> Add
             </Button>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-body">Typed in by users</CardTitle>
-            <CardDescription>Names entered at onboarding that aren&apos;t in the list. Check the spelling, then add.</CardDescription>
-          </CardHeader>
-          <CardContent>
+          </SectionContent>
+        </Section>
+        <Section>
+          <SectionHeader>
+            <SectionTitle className="text-body">Typed in by users</SectionTitle>
+            <SectionDescription>Names entered at onboarding that aren&apos;t in the list. Check the spelling, then add.</SectionDescription>
+          </SectionHeader>
+          <SectionContent>
             {suggestions.length === 0 ? (
               <p className="text-small text-muted-foreground">Nothing waiting.</p>
             ) : (
@@ -114,8 +114,8 @@ export function InstitutionsManager({ institutions, suggestions }: { institution
                 ))}
               </ul>
             )}
-          </CardContent>
-        </Card>
+          </SectionContent>
+        </Section>
         {error && <Alert tone="error">{error}</Alert>}
       </div>
     </div>

@@ -6,7 +6,7 @@ import { ago, fmtDate, Stat } from "@/components/admin/bits";
 import { UserActions } from "@/components/admin/user-actions";
 import { PageHeader } from "@/components/shell/page-header";
 import { Alert } from "@/components/ui/alert";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Section, SectionContent, SectionHeader, SectionTitle } from "@/components/ui/section";
 import { costUsd } from "@/lib/ai/client";
 import { requireAdmin } from "@/lib/auth";
 import { kindLabel, money } from "@/lib/data/admin";
@@ -75,11 +75,11 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-5">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-body">Profile</CardTitle>
-            </CardHeader>
-            <CardContent>
+          <Section>
+            <SectionHeader>
+              <SectionTitle className="text-body">Profile</SectionTitle>
+            </SectionHeader>
+            <SectionContent>
               <dl className="grid grid-cols-1 gap-x-6 gap-y-3 text-small sm:grid-cols-2">
                 <Row k="Institution" v={(p.institutions as unknown as { name: string } | null)?.name ?? (typedInstitution ? `${typedInstitution} (typed in)` : "–")} />
                 <Row k="Department" v={(p.department as string | null) ?? "–"} />
@@ -88,14 +88,14 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
                 <Row k="Last sign-in" v={fmtDate(authUser?.user?.last_sign_in_at, true)} />
                 <Row k="Projects" v={`${owned?.length ?? 0} owned, ${Math.max(0, (memberships?.length ?? 0) - (owned?.length ?? 0))} as group member`} />
               </dl>
-            </CardContent>
-          </Card>
+            </SectionContent>
+          </Section>
 
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-body">Mock defenses</CardTitle>
-            </CardHeader>
-            <CardContent>
+          <Section>
+            <SectionHeader>
+              <SectionTitle className="text-body">Mock defenses</SectionTitle>
+            </SectionHeader>
+            <SectionContent>
               {!sessions?.length ? (
                 <p className="text-small text-muted-foreground">No mock defenses yet.</p>
               ) : (
@@ -127,17 +127,17 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
                   </table>
                 </div>
               )}
-            </CardContent>
-          </Card>
+            </SectionContent>
+          </Section>
 
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-body">
+            <Section>
+              <SectionHeader>
+                <SectionTitle className="flex items-center gap-2 text-body">
                   <School className="size-4" aria-hidden /> Defense Rooms
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-2 text-small">
+                </SectionTitle>
+              </SectionHeader>
+              <SectionContent className="space-y-2 text-small">
                 {(rooms ?? []).map((r) => (
                   <p key={r.id as string}>
                     Runs <span className="font-medium">{r.name as string}</span>
@@ -150,15 +150,15 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
                   </p>
                 ))}
                 {!rooms?.length && !joined?.length && <p className="text-muted-foreground">Not in any room.</p>}
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-body">
+              </SectionContent>
+            </Section>
+            <Section>
+              <SectionHeader>
+                <SectionTitle className="flex items-center gap-2 text-body">
                   <Bot className="size-4" aria-hidden /> AI calls by feature
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-1.5 text-small">
+                </SectionTitle>
+              </SectionHeader>
+              <SectionContent className="space-y-1.5 text-small">
                 {[...byKind.entries()]
                   .sort((a, b) => b[1] - a[1])
                   .map(([k, n]) => (
@@ -168,8 +168,8 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
                     </p>
                   ))}
                 {byKind.size === 0 && <p className="text-muted-foreground">No AI calls yet.</p>}
-              </CardContent>
-            </Card>
+              </SectionContent>
+            </Section>
           </div>
         </div>
 
@@ -186,13 +186,13 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
               isMe: id === me,
             }}
           />
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-body">
+          <Section>
+            <SectionHeader>
+              <SectionTitle className="flex items-center gap-2 text-body">
                 <Ban className="size-4" aria-hidden /> Admin history
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
+              </SectionTitle>
+            </SectionHeader>
+            <SectionContent>
               {!audit?.length ? (
                 <p className="text-small text-muted-foreground">No admin actions on this account yet.</p>
               ) : (
@@ -205,8 +205,8 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
                   ))}
                 </ul>
               )}
-            </CardContent>
-          </Card>
+            </SectionContent>
+          </Section>
         </div>
       </div>
     </>

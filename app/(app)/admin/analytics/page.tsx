@@ -3,7 +3,7 @@ import { Activity, Gavel, Target, TrendingUp, UserPlus, Users } from "lucide-rea
 import { BarList, Stat } from "@/components/admin/bits";
 import { TrendChart } from "@/components/admin/trend-chart";
 import { PageHeader } from "@/components/shell/page-header";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Section, SectionContent, SectionDescription, SectionHeader, SectionTitle } from "@/components/ui/section";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const metadata: Metadata = { title: "Analytics" };
@@ -126,16 +126,16 @@ export default async function AdminAnalyticsPage() {
         <Stat icon={Target} label="Average score" value={avg ?? "–"} sub={`${scores.length} verdicts`} />
       </div>
 
-      <Card className="mb-5">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-body">
+      <Section className="mb-5">
+        <SectionHeader>
+          <SectionTitle className="flex items-center gap-2 text-body">
             <Activity className="size-4" aria-hidden /> Last 30 days
-          </CardTitle>
-          <CardDescription>
+          </SectionTitle>
+          <SectionDescription>
             {total30.s} sign-ups, {total30.d} mock defenses. Active means the person used an AI feature or started a defense that day.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
+          </SectionDescription>
+        </SectionHeader>
+        <SectionContent>
           <TrendChart
             data={chart}
             series={[
@@ -149,8 +149,8 @@ export default async function AdminAnalyticsPage() {
             <li className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-primary" aria-hidden /> Sign-ups</li>
             <li className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-success" aria-hidden /> Mock defenses</li>
           </ul>
-        </CardContent>
-      </Card>
+        </SectionContent>
+      </Section>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <BarList title="Student journey" rows={funnel} />

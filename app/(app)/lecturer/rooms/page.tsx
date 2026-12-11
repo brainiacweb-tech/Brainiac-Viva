@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { ChevronRight, Plus, School } from "lucide-react";
 import { PageHeader } from "@/components/shell/page-header";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Section, SectionContent, SectionDescription, SectionHeader, SectionTitle } from "@/components/ui/section";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { createRoom } from "@/app/(app)/lecturer/actions";
@@ -38,12 +38,12 @@ export default async function RoomsPage() {
             </Link>
           ))}
         </div>
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-body">New room</CardTitle>
-            <CardDescription>You can change the rubric, panel and question bank after creating it.</CardDescription>
-          </CardHeader>
-          <CardContent>
+        <Section>
+          <SectionHeader>
+            <SectionTitle className="text-body">New room</SectionTitle>
+            <SectionDescription>You can change the rubric, panel and question bank after creating it.</SectionDescription>
+          </SectionHeader>
+          <SectionContent>
             <form action={async (fd) => { "use server"; await createRoom(fd); }} className="space-y-4">
               <div className="space-y-1.5">
                 <Label htmlFor="name">Room name</Label>
@@ -57,8 +57,8 @@ export default async function RoomsPage() {
                 <Plus /> Create room
               </Button>
             </form>
-          </CardContent>
-        </Card>
+          </SectionContent>
+        </Section>
       </div>
     </>
   );

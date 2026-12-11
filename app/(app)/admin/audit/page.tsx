@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ScrollText } from "lucide-react";
 import { fmtDate } from "@/components/admin/bits";
 import { PageHeader } from "@/components/shell/page-header";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Section, SectionContent, SectionDescription, SectionHeader, SectionTitle } from "@/components/ui/section";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { cn } from "@/lib/utils";
 
@@ -71,10 +71,10 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: P
   return (
     <>
       <PageHeader icon={ScrollText} title="Audit log" description="Every change an admin makes, who made it and when. Entries can't be edited or deleted from the app." />
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-body">{rows?.length ?? 0} entries{rows?.length === 300 ? " (latest 300)" : ""}</CardTitle>
-          <CardDescription>
+      <Section>
+        <SectionHeader>
+          <SectionTitle className="text-body">{rows?.length ?? 0} entries{rows?.length === 300 ? " (latest 300)" : ""}</SectionTitle>
+          <SectionDescription>
             <span className="mt-1 flex flex-wrap gap-2">
               {GROUPS.map(([g, l]) => (
                 <Link
@@ -87,9 +87,9 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: P
                 </Link>
               ))}
             </span>
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
+          </SectionDescription>
+        </SectionHeader>
+        <SectionContent>
           {!rows?.length ? (
             <p className="text-small text-muted-foreground">Nothing logged yet. Actions you take in the admin pages will appear here.</p>
           ) : (
@@ -121,8 +121,8 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: P
               })}
             </ol>
           )}
-        </CardContent>
-      </Card>
+        </SectionContent>
+      </Section>
     </>
   );
 }

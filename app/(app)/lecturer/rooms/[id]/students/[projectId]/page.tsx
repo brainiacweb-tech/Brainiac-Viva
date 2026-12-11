@@ -5,7 +5,7 @@ import { CheckCircle2, Circle, ClipboardPen, UserRound } from "lucide-react";
 import { Comments } from "@/components/project/comments";
 import { PageHeader } from "@/components/shell/page-header";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Section, SectionContent, SectionDescription, SectionHeader, SectionTitle } from "@/components/ui/section";
 import { requireProfile } from "@/lib/auth";
 import { loadCohort, loadOwnRoom } from "@/lib/data/cohort";
 import { createClient } from "@/lib/supabase/server";
@@ -42,12 +42,12 @@ export default async function SuperviseePage({ params }: { params: Promise<{ id:
         </Button>
       </div>
       <div className="grid gap-5 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-body">Fix-before-defense progress</CardTitle>
-            <CardDescription>{items.length ? `${items.filter((i) => done.has(i.key)).length} of ${items.length} done` : "The student hasn't generated a fix list yet."}</CardDescription>
-          </CardHeader>
-          <CardContent>
+        <Section>
+          <SectionHeader>
+            <SectionTitle className="text-body">Fix-before-defense progress</SectionTitle>
+            <SectionDescription>{items.length ? `${items.filter((i) => done.has(i.key)).length} of ${items.length} done` : "The student hasn't generated a fix list yet."}</SectionDescription>
+          </SectionHeader>
+          <SectionContent>
             <ul className="space-y-2">
               {items.map((i) => (
                 <li key={i.key} className="flex gap-2 text-small">
@@ -58,17 +58,17 @@ export default async function SuperviseePage({ params }: { params: Promise<{ id:
                 </li>
               ))}
             </ul>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-body">Comments to the student</CardTitle>
-            <CardDescription>They see these on their Project page.</CardDescription>
-          </CardHeader>
-          <CardContent>
+          </SectionContent>
+        </Section>
+        <Section>
+          <SectionHeader>
+            <SectionTitle className="text-body">Comments to the student</SectionTitle>
+            <SectionDescription>They see these on their Project page.</SectionDescription>
+          </SectionHeader>
+          <SectionContent>
             <Comments projectId={projectId} path={`/lecturer/rooms/${room.id}/students/${projectId}`} me={userId} comments={(comments ?? []).map((c) => ({ id: c.id as string, body: c.body as string, created_at: c.created_at as string, author: (c.profiles as unknown as { full_name: string | null } | null)?.full_name ?? "Supervisor", mine: c.author_id === userId }))} />
-          </CardContent>
-        </Card>
+          </SectionContent>
+        </Section>
       </div>
     </>
   );

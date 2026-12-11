@@ -4,7 +4,7 @@ import { ClipboardCheck, Gavel, School, Users } from "lucide-react";
 import { fmtDate, Stat } from "@/components/admin/bits";
 import { DeleteRoomButton } from "@/components/admin/delete-room-button";
 import { PageHeader } from "@/components/shell/page-header";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Section, SectionContent, SectionHeader, SectionTitle } from "@/components/ui/section";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const metadata: Metadata = { title: "Defense Rooms" };
@@ -39,11 +39,11 @@ export default async function AdminRoomsPage() {
         <Stat icon={Gavel} label="Room mock defenses" value={sessions?.length ?? 0} />
         <Stat icon={ClipboardCheck} label="Live gradings saved" value={(grades ?? []).filter((g) => g.final).length} sub={`${grades?.length ?? 0} started`} />
       </div>
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-body">All rooms</CardTitle>
-        </CardHeader>
-        <CardContent>
+      <Section>
+        <SectionHeader>
+          <SectionTitle className="text-body">All rooms</SectionTitle>
+        </SectionHeader>
+        <SectionContent>
           {!rooms?.length ? (
             <p className="text-small text-muted-foreground">No lecturer has created a room yet.</p>
           ) : (
@@ -96,8 +96,8 @@ export default async function AdminRoomsPage() {
               </table>
             </div>
           )}
-        </CardContent>
-      </Card>
+        </SectionContent>
+      </Section>
     </>
   );
 }

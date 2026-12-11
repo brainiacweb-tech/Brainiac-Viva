@@ -1,20 +1,20 @@
 import type { LucideIcon } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Section, SectionContent, SectionHeader, SectionTitle } from "@/components/ui/section";
 import { cn } from "@/lib/utils";
 
-/** Small number card used across the admin pages. */
+/** Small labelled number used across the admin pages. */
 export function Stat({ label, value, sub, icon: Icon, tone }: { label: string; value: string | number; sub?: string; icon?: LucideIcon; tone?: "good" | "bad" | "warn" }) {
   return (
-    <Card>
-      <CardContent className="space-y-1 p-5 sm:p-5">
+    <Section className="pt-3">
+      <SectionContent className="space-y-1">
         <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
           {Icon && <Icon className="size-3.5" aria-hidden />}
           {label}
         </p>
         <p className={cn("font-display text-title font-semibold tabular-nums", tone === "good" && "text-success", tone === "bad" && "text-danger", tone === "warn" && "text-warning")}>{value}</p>
         {sub && <p className="text-xs text-muted-foreground">{sub}</p>}
-      </CardContent>
-    </Card>
+      </SectionContent>
+    </Section>
   );
 }
 
@@ -22,11 +22,11 @@ export function Stat({ label, value, sub, icon: Icon, tone }: { label: string; v
 export function BarList({ title, rows, format = (n) => String(n), empty = "Nothing yet." }: { title: string; rows: { label: string; value: number }[]; format?: (n: number) => string; empty?: string }) {
   const max = Math.max(1, ...rows.map((r) => r.value));
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-body">{title}</CardTitle>
-      </CardHeader>
-      <CardContent>
+    <Section>
+      <SectionHeader>
+        <SectionTitle className="text-body">{title}</SectionTitle>
+      </SectionHeader>
+      <SectionContent>
         {rows.length === 0 ? (
           <p className="text-small text-muted-foreground">{empty}</p>
         ) : (
@@ -44,8 +44,8 @@ export function BarList({ title, rows, format = (n) => String(n), empty = "Nothi
             ))}
           </ul>
         )}
-      </CardContent>
-    </Card>
+      </SectionContent>
+    </Section>
   );
 }
 

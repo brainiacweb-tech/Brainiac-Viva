@@ -4,7 +4,7 @@ import { ArrowRight, BarChart3, Building2, Clock, FolderOpen, Gavel, School, Shi
 import { LecturerApprovals } from "@/components/admin/lecturer-approvals";
 import { PageHeader } from "@/components/shell/page-header";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Section, SectionContent, SectionDescription, SectionHeader, SectionTitle } from "@/components/ui/section";
 import { requireAdmin } from "@/lib/auth";
 import { loadUsage, money } from "@/lib/data/admin";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -51,28 +51,28 @@ export default async function AdminOverviewPage() {
       </div>
 
       <div className="mt-6 grid gap-5 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-body">Lecturers waiting for approval</CardTitle>
-            <CardDescription>Check they are real staff first: approved lecturers can create Defense Rooms and see shared student scores.</CardDescription>
-          </CardHeader>
-          <CardContent>
+        <Section>
+          <SectionHeader>
+            <SectionTitle className="text-body">Lecturers waiting for approval</SectionTitle>
+            <SectionDescription>Check they are real staff first: approved lecturers can create Defense Rooms and see shared student scores.</SectionDescription>
+          </SectionHeader>
+          <SectionContent>
             <LecturerApprovals rows={pending} />
-          </CardContent>
-        </Card>
+          </SectionContent>
+        </Section>
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center justify-between text-body">
+        <Section>
+          <SectionHeader>
+            <SectionTitle className="flex items-center justify-between text-body">
               Newest accounts
               <Button asChild size="sm" variant="ghost">
                 <Link href="/admin/users">
                   All users <ArrowRight />
                 </Link>
               </Button>
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
+            </SectionTitle>
+          </SectionHeader>
+          <SectionContent>
             <ul className="divide-y">
               {(recentRes.data ?? []).map((u) => (
                 <li key={u.id as string} className="flex items-center justify-between gap-3 py-2.5 text-small">
@@ -84,21 +84,21 @@ export default async function AdminOverviewPage() {
                 </li>
               ))}
             </ul>
-          </CardContent>
-        </Card>
+          </SectionContent>
+        </Section>
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center justify-between text-body">
+        <Section>
+          <SectionHeader>
+            <SectionTitle className="flex items-center justify-between text-body">
               AI cost by feature (30 days)
               <Button asChild size="sm" variant="ghost">
                 <Link href="/admin/usage">
                   Details <ArrowRight />
                 </Link>
               </Button>
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
+            </SectionTitle>
+          </SectionHeader>
+          <SectionContent>
             {usage.byKind.length === 0 ? (
               <p className="text-small text-muted-foreground">No AI usage yet.</p>
             ) : (
@@ -116,31 +116,31 @@ export default async function AdminOverviewPage() {
                 ))}
               </ul>
             )}
-          </CardContent>
-        </Card>
+          </SectionContent>
+        </Section>
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center justify-between text-body">
+        <Section>
+          <SectionHeader>
+            <SectionTitle className="flex items-center justify-between text-body">
               Institutions
               <Button asChild size="sm" variant="ghost">
                 <Link href="/admin/institutions">
                   Manage <ArrowRight />
                 </Link>
               </Button>
-            </CardTitle>
-            <CardDescription>
+            </SectionTitle>
+            <SectionDescription>
               {unlisted > 0 ? `${unlisted} university name${unlisted === 1 ? "" : "s"} typed in at onboarding need adding to the list.` : "Every user's university is in the list."}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
+            </SectionDescription>
+          </SectionHeader>
+          <SectionContent>
             <Button asChild variant="outline" size="sm">
               <Link href="/admin/institutions">
                 <Building2 /> Open institutions
               </Link>
             </Button>
-          </CardContent>
-        </Card>
+          </SectionContent>
+        </Section>
       </div>
     </>
   );
@@ -148,14 +148,14 @@ export default async function AdminOverviewPage() {
 
 function Stat({ icon: Icon, label, value, hint, highlight }: { icon: typeof Users; label: string; value: number | string; hint?: string; highlight?: boolean }) {
   return (
-    <Card className={highlight ? "border-accent/60" : undefined}>
-      <CardContent className="space-y-1 p-5 sm:p-5">
+    <Section className={highlight ? "border-accent/60" : undefined}>
+      <SectionContent className="space-y-1">
         <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <Icon className="size-3.5" aria-hidden /> {label}
         </p>
         <p className="font-display text-title font-semibold tabular-nums">{value}</p>
         {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
-      </CardContent>
-    </Card>
+      </SectionContent>
+    </Section>
   );
 }

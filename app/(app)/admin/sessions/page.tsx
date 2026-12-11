@@ -4,7 +4,7 @@ import { Activity, CheckCircle2, Clock, Gavel } from "lucide-react";
 import { ago, fmtDate, Stat } from "@/components/admin/bits";
 import { SessionControls, StaleSessionsButton } from "@/components/admin/session-controls";
 import { PageHeader } from "@/components/shell/page-header";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Section, SectionContent, SectionDescription, SectionHeader, SectionTitle } from "@/components/ui/section";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { cn } from "@/lib/utils";
 
@@ -44,10 +44,10 @@ export default async function AdminSessionsPage({ searchParams }: { searchParams
         <Stat icon={Clock} label="Abandoned" value={by("abandoned")} />
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-body">Recent sessions</CardTitle>
-          <CardDescription>
+      <Section>
+        <SectionHeader>
+          <SectionTitle className="text-body">Recent sessions</SectionTitle>
+          <SectionDescription>
             <span className="sr-only">Show:</span>
             <span className="mt-1 flex flex-wrap gap-2">
               {[undefined, "active", "paused", "completed", "abandoned"].map((s) => {
@@ -64,9 +64,9 @@ export default async function AdminSessionsPage({ searchParams }: { searchParams
                 );
               })}
             </span>
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
+          </SectionDescription>
+        </SectionHeader>
+        <SectionContent>
           {error ? (
             <p className="text-small text-danger">Couldn&apos;t load sessions.</p>
           ) : !rows?.length ? (
@@ -115,8 +115,8 @@ export default async function AdminSessionsPage({ searchParams }: { searchParams
               </table>
             </div>
           )}
-        </CardContent>
-      </Card>
+        </SectionContent>
+      </Section>
     </>
   );
 }

@@ -5,7 +5,7 @@ import { Ban, Check, Crown, RotateCcw, ShieldCheck, Trash2, X } from "lucide-rea
 import { deleteUserAsAdmin, setLecturerStatus, setUserPro, setUserRole, suspendUser, unsuspendUser } from "@/app/(app)/admin/actions";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Section, SectionContent, SectionHeader, SectionTitle } from "@/components/ui/section";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -42,25 +42,25 @@ export function UserActions({ user }: { user: U }) {
 
   if (user.role === "admin") {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-body">
+      <Section>
+        <SectionHeader>
+          <SectionTitle className="flex items-center gap-2 text-body">
             <ShieldCheck className="size-4" aria-hidden /> Admin account
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="text-small text-muted-foreground">
+          </SectionTitle>
+        </SectionHeader>
+        <SectionContent className="text-small text-muted-foreground">
           Admin accounts can&apos;t be changed from the dashboard{user.isMe ? ", including your own" : ""}, so nobody gets locked out by mistake. Use the SQL editor in Supabase if you really need to.
-        </CardContent>
-      </Card>
+        </SectionContent>
+      </Section>
     );
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-body">Actions</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-5">
+    <Section>
+      <SectionHeader>
+        <SectionTitle className="text-body">Actions</SectionTitle>
+      </SectionHeader>
+      <SectionContent className="space-y-5">
         {error && <Alert tone="error">{error}</Alert>}
         {done && <Alert tone="success">{done}</Alert>}
 
@@ -137,7 +137,7 @@ export function UserActions({ user }: { user: U }) {
             <Trash2 /> Delete permanently
           </Button>
         </div>
-      </CardContent>
-    </Card>
+      </SectionContent>
+    </Section>
   );
 }

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { BarChart3 } from "lucide-react";
 import { CostChart } from "@/components/admin/cost-chart";
 import { PageHeader } from "@/components/shell/page-header";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Section, SectionContent, SectionDescription, SectionHeader, SectionTitle } from "@/components/ui/section";
 import { requireAdmin } from "@/lib/auth";
 import { type Bucket, kindLabel, loadUsage, money } from "@/lib/data/admin";
 import { DAILY_CAPS } from "@/lib/limits";
@@ -25,28 +25,28 @@ export default async function AdminUsagePage() {
         <Stat label="Busiest day" value={peak.cost ? `${peak.day} · ${money(peak.cost)}` : "–"} />
       </div>
 
-      <Card className="mb-5">
-        <CardHeader>
-          <CardTitle className="text-body">Cost per day</CardTitle>
-          <CardDescription>
+      <Section className="mb-5">
+        <SectionHeader>
+          <SectionTitle className="text-body">Cost per day</SectionTitle>
+          <SectionDescription>
             Total {money(u.total.cost)} over 30 days{peak.cost ? `, busiest day ${peak.day}` : ""}.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
+          </SectionDescription>
+        </SectionHeader>
+        <SectionContent>
           <CostChart data={u.byDay} />
-        </CardContent>
-      </Card>
+        </SectionContent>
+      </Section>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <BucketTable title="By feature" rows={u.byKind.map(([key, b]) => ({ key: kindLabel(key), ...b }))} total={u.total.cost} />
         <BucketTable title="By model" rows={u.byModel.map(([key, b]) => ({ key, ...b }))} total={u.total.cost} />
         <BucketTable title="Top users by cost" rows={u.topUsers.map((t) => ({ key: t.name, calls: t.calls, inTok: t.inTok, outTok: t.outTok, cost: t.cost }))} total={u.total.cost} />
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-body">Daily limits per user</CardTitle>
-            <CardDescription>For free accounts; Pro accounts get 4x. Scale them up or down on the Platform page.</CardDescription>
-          </CardHeader>
-          <CardContent>
+        <Section>
+          <SectionHeader>
+            <SectionTitle className="text-body">Daily limits per user</SectionTitle>
+            <SectionDescription>For free accounts; Pro accounts get 4x. Scale them up or down on the Platform page.</SectionDescription>
+          </SectionHeader>
+          <SectionContent>
             <ul className="divide-y text-small">
               {Object.entries(DAILY_CAPS).map(([kind, cap]) => (
                 <li key={kind} className="flex justify-between py-1.5">
@@ -55,8 +55,8 @@ export default async function AdminUsagePage() {
                 </li>
               ))}
             </ul>
-          </CardContent>
-        </Card>
+          </SectionContent>
+        </Section>
       </div>
     </>
   );
@@ -66,22 +66,22 @@ const k = (n: number) => (n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1)}M` : `$
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <Card>
-      <CardContent className="space-y-1 p-5 sm:p-5">
+    <Section>
+      <SectionContent className="space-y-1">
         <p className="text-xs text-muted-foreground">{label}</p>
         <p className="font-display text-body font-semibold tabular-nums sm:text-title">{value}</p>
-      </CardContent>
-    </Card>
+      </SectionContent>
+    </Section>
   );
 }
 
 function BucketTable({ title, rows, total }: { title: string; rows: (Bucket & { key: string })[]; total: number }) {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-body">{title}</CardTitle>
-      </CardHeader>
-      <CardContent>
+    <Section>
+      <SectionHeader>
+        <SectionTitle className="text-body">{title}</SectionTitle>
+      </SectionHeader>
+      <SectionContent>
         {rows.length === 0 ? (
           <p className="text-small text-muted-foreground">No AI usage yet.</p>
         ) : (
@@ -106,7 +106,7 @@ function BucketTable({ title, rows, total }: { title: string; rows: (Bucket & { 
             </tbody>
           </table>
         )}
-      </CardContent>
-    </Card>
+      </SectionContent>
+    </Section>
   );
 }

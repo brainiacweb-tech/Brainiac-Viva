@@ -4,7 +4,7 @@ import { Check, Gavel, Loader2, RefreshCw, Save, Sparkles } from "lucide-react";
 import { saveFinalGrade, saveLiveNotes } from "@/app/(app)/lecturer/actions";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Section, SectionContent, SectionDescription, SectionHeader, SectionTitle } from "@/components/ui/section";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { DraftGrade, LiveQuestions } from "@/lib/ai/prompts/liveGrading";
@@ -60,12 +60,12 @@ export function LiveGrading({ gradingId, rubric, summary, weaknesses, initialNot
       <Alert tone="info">AI suggestions and drafts are assistance only. You, the examiner, make the final decision on every score.</Alert>
       <div className="grid gap-5 lg:grid-cols-[1fr_380px]">
         <div className="space-y-5">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-body">Notes per criterion</CardTitle>
-              <CardDescription>Type quick notes as the student answers. They save automatically.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
+          <Section>
+            <SectionHeader>
+              <SectionTitle className="text-body">Notes per criterion</SectionTitle>
+              <SectionDescription>Type quick notes as the student answers. They save automatically.</SectionDescription>
+            </SectionHeader>
+            <SectionContent className="space-y-4">
               {rubric.map((c) => (
                 <div key={c.key} className="space-y-1.5">
                   <label htmlFor={`n-${c.key}`} className="flex justify-between text-small font-medium">
@@ -83,16 +83,16 @@ export function LiveGrading({ gradingId, rubric, summary, weaknesses, initialNot
               <Button onClick={() => call("draft")} disabled={busy !== null}>
                 {busy === "draft" ? <Loader2 className="animate-spin" /> : <Gavel />} {draft ? "Redraft grade from notes" : "Draft grade from my notes"}
               </Button>
-            </CardContent>
-          </Card>
+            </SectionContent>
+          </Section>
 
           {draft && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-body">Draft grade · edit before saving</CardTitle>
-                <CardDescription>Weighted total: {total}/100</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
+            <Section>
+              <SectionHeader>
+                <SectionTitle className="text-body">Draft grade · edit before saving</SectionTitle>
+                <SectionDescription>Weighted total: {total}/100</SectionDescription>
+              </SectionHeader>
+              <SectionContent className="space-y-4">
                 {draft.criteria.map((c, i) => {
                   const r = rubric.find((x) => x.key === c.key);
                   return (
@@ -123,18 +123,18 @@ export function LiveGrading({ gradingId, rubric, summary, weaknesses, initialNot
                 >
                   {pending ? <Loader2 className="animate-spin" /> : saved ? <Check /> : <Save />} {saved ? "Final grade saved" : "Save as my final grade"}
                 </Button>
-              </CardContent>
-            </Card>
+              </SectionContent>
+            </Section>
           )}
           {error && <Alert tone="error">{error}</Alert>}
         </div>
 
         <aside className="space-y-5">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-body">The project in brief</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3 text-small">
+          <Section>
+            <SectionHeader>
+              <SectionTitle className="text-body">The project in brief</SectionTitle>
+            </SectionHeader>
+            <SectionContent className="space-y-3 text-small">
               <ul className="list-disc space-y-1 pl-5">{summary.map((s, i) => <li key={i}>{s}</li>)}</ul>
               {weaknesses.length > 0 && (
                 <>
@@ -142,18 +142,18 @@ export function LiveGrading({ gradingId, rubric, summary, weaknesses, initialNot
                   <ul className="list-disc space-y-1 pl-5 text-muted-foreground">{weaknesses.slice(0, 5).map((s, i) => <li key={i}>{s}</li>)}</ul>
                 </>
               )}
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center justify-between text-body">
+            </SectionContent>
+          </Section>
+          <Section>
+            <SectionHeader>
+              <SectionTitle className="flex items-center justify-between text-body">
                 Suggested questions
                 <Button size="sm" variant="ghost" onClick={() => call("questions")} disabled={busy !== null}>
                   {busy === "questions" ? <Loader2 className="animate-spin" /> : qs ? <RefreshCw /> : <Sparkles />} {qs ? "New set" : "Suggest"}
                 </Button>
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
+              </SectionTitle>
+            </SectionHeader>
+            <SectionContent>
               {!qs ? (
                 <p className="text-small text-muted-foreground">Get questions tailored to this project&apos;s weakest points.</p>
               ) : (
@@ -171,8 +171,8 @@ export function LiveGrading({ gradingId, rubric, summary, weaknesses, initialNot
                   ))}
                 </ol>
               )}
-            </CardContent>
-          </Card>
+            </SectionContent>
+          </Section>
         </aside>
       </div>
     </div>

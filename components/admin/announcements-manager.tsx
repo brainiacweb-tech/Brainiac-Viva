@@ -6,7 +6,7 @@ import { createAnnouncement, deleteAnnouncement, setAnnouncementActive } from "@
 import { AnnouncementBanner } from "@/components/shell/announcement-banner";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Section, SectionContent, SectionHeader, SectionTitle } from "@/components/ui/section";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -50,11 +50,11 @@ export function AnnouncementsManager({ items }: { items: AnnouncementItem[] }) {
 
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-[380px_minmax(0,1fr)]">
-      <Card className="h-fit">
-        <CardHeader>
-          <CardTitle className="text-body">New announcement</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3">
+      <Section className="h-fit">
+        <SectionHeader>
+          <SectionTitle className="text-body">New announcement</SectionTitle>
+        </SectionHeader>
+        <SectionContent className="space-y-3">
           <div className="space-y-1.5">
             <Label htmlFor="a-title">Title</Label>
             <Input id="a-title" maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. New: Group Mode is live" />
@@ -112,14 +112,14 @@ export function AnnouncementsManager({ items }: { items: AnnouncementItem[] }) {
           >
             <Send /> Publish
           </Button>
-        </CardContent>
-      </Card>
+        </SectionContent>
+      </Section>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-body">All announcements</CardTitle>
-        </CardHeader>
-        <CardContent>
+      <Section>
+        <SectionHeader>
+          <SectionTitle className="text-body">All announcements</SectionTitle>
+        </SectionHeader>
+        <SectionContent>
           {items.length === 0 ? (
             <p className="text-small text-muted-foreground">None yet.</p>
           ) : (
@@ -146,8 +146,8 @@ export function AnnouncementsManager({ items }: { items: AnnouncementItem[] }) {
               ))}
             </ul>
           )}
-        </CardContent>
-      </Card>
+        </SectionContent>
+      </Section>
     </div>
   );
 }
