@@ -19,9 +19,6 @@ test("desktop pages", async ({ browser }) => {
   await page.goto("/demo");
   await settle(page);
   await page.screenshot({ path: out("demo-desktop") });
-  await page.goto("/guide");
-  await settle(page);
-  await page.screenshot({ path: out("guide-desktop") });
   await ctx.close();
 });
 

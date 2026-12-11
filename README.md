@@ -21,6 +21,7 @@
 ![PWA](https://img.shields.io/badge/PWA-installable-6E1630)
 ![Mobile first](https://img.shields.io/badge/mobile--first-360px_up-6E1630)
 ![Row Level Security](https://img.shields.io/badge/RLS-every_table-3ECF8E)
+[![CI](https://github.com/brainiacweb-tech/Brainiac-Viva/actions/workflows/ci.yml/badge.svg)](https://github.com/brainiacweb-tech/Brainiac-Viva/actions/workflows/ci.yml)
 ![Tests](https://img.shields.io/badge/tests-21_unit_%2B_E2E-2E7D32)
 ![Voices](https://img.shields.io/badge/HD_voices-free_%26_on--device-F2A900)
 
@@ -456,6 +457,7 @@ Admins can also sign in at `/admin-login` with an email and password account cre
 npm test
 ```
 
+Every push runs typecheck, lint and these tests in [GitHub Actions](.github/workflows/ci.yml).
 21 Vitest unit tests cover grading, readiness, weighted rubric totals, "who answers what", speech metrics, the
 streaming JSON reader, panel rotation and document splitting.
 
